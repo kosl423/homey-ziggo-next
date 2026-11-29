@@ -42,3 +42,7 @@ Versions and installed call sites were checked against the actual npm lockfile a
 ## v0.0.28 prerelease audit — November 15, 2026
 
 The unchanged v0.0.28 lockfile was audited again against the registry for this GitHub prerelease. Production: zero known findings. Full development tree: one low/five moderate package findings, no high/critical, from the same deepmerge and parseuri issues described above. No dependency overrides or runtime packages were changed during this publication. The earlier compatibility/risk assessment remains applicable to the pinned dependency tree. The suggested CLI downgrade is not adopted as a safe fix. This scan is a dated advisory snapshot, not a guarantee of security. The prerelease passes233 offline application tests and source/build technical validation; raw audit output is retained privately outside the repository.
+
+## Local v0.0.29 preparation
+
+Only root package version metadata changes; resolved dependencies/integrities and overrides remain unchanged. The November15 v0.0.28 audit is historical evidence for that unchanged dependency tree: production0, development1low/5moderate, no high/critical. No new registry query, dependency fix or universal security claim is made for this local-only preparation.

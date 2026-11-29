@@ -4,38 +4,60 @@
 <div class="homey-form-group"><label data-i18n="login.password" class="homey-form-label" for="password">Password</label><input class="homey-form-input" id="password" type="password" autocomplete="current-password"></div>
 <p data-i18n="pair.intro" >Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. Exactly one assigned Mediabox is supported. After connecting, switch the Mini once with the Ziggo remote and wait for Homey to receive live status.</p><button id="pair" data-i18n="pair.button" class="homey-button-primary-full">Connect my Ziggo Next Mini</button><p id="status" role="status" aria-live="polite"></p>
 <script type="application/javascript">
-  Homey.setTitle(Homey.__('pair.title'));
+  var fallback = {"pair.title":"Connect Ziggo Next Mini","pair.intro":"Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. Exactly one assigned Mediabox is supported. After connecting, switch the Mini once with the Ziggo remote and wait for Homey to receive live status.","pair.button":"Connect my Ziggo Next Mini","pair.busy":"Signing in and finding your Mediabox…","pair.found":"Step 3/4: Mediabox found. Adding it to Homey… Do not click again.","pair.done":"Mediabox added. Wait for live status before using Power.","pair.failed":"Sign-in or Mediabox verification failed. Check your credentials and connection, and make sure exactly one Mediabox is assigned to the account.","pair.addFailed":"Adding the Mediabox could not be confirmed. Close this screen and check your Homey devices before trying to add it again.","pair.finish":"Finish","pair.finishFailed":"The Mediabox was added, but this screen could not close. Choose Finish to retry closing it; the Mediabox will not be added again.","pair.config":"Step 1/4: Loading Ziggo connection settings…","pair.signingIn":"Step 1/4: Signing in to Ziggo…","pair.discovery":"Step 2/4: Finding the Mediabox on your account…","pair.validation":"Step 2/4: Checking the detected Mediabox…","pair.finishing":"Step 4/4: Device added. Closing this screen…","pair.configFailed":"Step 1: Ziggo connection settings could not be loaded. Check your internet connection and try again later.","pair.loginRejected":"Step 1: Ziggo refused sign-in. Check the Ziggo username/password for this subscription.","pair.loginFailed":"Step 1: Ziggo sign-in could not be completed. Check your connection or try again later.","pair.discoveryFailed":"Step 2: Sign-in succeeded, but the Mediabox list could not be retrieved. Check your connection and try again later.","pair.noDevice":"Step 2: Sign-in succeeded, but no assigned Mediabox was found on this Ziggo account.","pair.multipleDevices":"Step 2: More than one Mediabox was found. This version supports exactly one assigned box; nothing was added.","pair.invalidDevice":"Step 2: The detected Mediabox has no valid identifier. Nothing was added. Report this message without sharing account details.","pair.busyError":"A pairing request is already in progress. Wait for its result.","login.required":"Enter your Ziggo username and password."};
+  function tr(key) {
+    var value;
+    try { value = Homey.__(key); } catch (_) {}
+    return typeof value === 'string' && value && value !== key ? value : fallback[key] || fallback['pair.failed'];
+  }
+  Homey.setTitle(tr('pair.title'));
   var button = document.getElementById('pair');
-  var status = document.getElementById('status');
+  var statusElement = document.getElementById('status');
   var created = false;
+  var phase = 'idle';
+  function show(key) { statusElement.textContent = tr(key); }
+  var progressKeys = { config: 'pair.config', login: 'pair.signingIn', discovery: 'pair.discovery', validation: 'pair.validation' };
+  try {
+    if (typeof Homey.on === 'function') Homey.on('pair_progress', function (data) {
+      if (phase === 'authenticating' && data && Object.prototype.hasOwnProperty.call(progressKeys, data.phase)) show(progressKeys[data.phase]);
+    });
+  } catch (_) {} // Optional progress delivery must never block the pairing action.
   function finish() {
-    button.disabled = true;
-    status.textContent = Homey.__('pair.done');
+    phase = 'finishing'; button.disabled = true;
+    show('pair.finishing');
     return Promise.resolve().then(function () { return Homey.done(); })
+      .then(function () { phase = 'done'; show('pair.done'); })
       .catch(function () {
-        status.textContent = Homey.__('pair.finishFailed');
-        button.textContent = Homey.__('pair.finish');
-        button.disabled = false;
+        phase = 'created'; show('pair.finishFailed');
+        button.textContent = tr('pair.finish'); button.disabled = false;
       });
   }
+  var errorKeys = {
+    PAIR_REQUIRED: 'login.required', PAIR_BUSY: 'pair.busyError', PAIR_CONFIG_FAILED: 'pair.configFailed',
+    PAIR_LOGIN_REJECTED: 'pair.loginRejected', PAIR_LOGIN_FAILED: 'pair.loginFailed',
+    PAIR_DISCOVERY_FAILED: 'pair.discoveryFailed', PAIR_NO_DEVICE: 'pair.noDevice',
+    PAIR_MULTIPLE_DEVICES: 'pair.multipleDevices', PAIR_INVALID_DEVICE: 'pair.invalidDevice'
+  };
   button.addEventListener('click', function () {
     if (button.disabled) return;
     if (created) { finish(); return; }
     var username = document.getElementById('username').value.trim();
     var passwordInput = document.getElementById('password');
     var password = passwordInput.value;
-    if (!username || !password) { status.textContent = Homey.__('login.required'); return; }
-    button.disabled = true;
-    status.textContent = Homey.__('pair.busy');
+    if (!username || !password) { show('login.required'); return; }
+    phase = 'authenticating'; button.disabled = true; show('pair.signingIn');
     var adding = false;
     Promise.resolve().then(function () { return Homey.emit('pair_ziggo', { username: username, password: password }); })
-      .then(function (device) { adding = true; status.textContent = Homey.__('pair.found'); return Homey.createDevice(device); })
+      .then(function (device) {
+        phase = 'creating'; adding = true; show('pair.found'); return Homey.createDevice(device);
+      })
       .then(function () { created = true; passwordInput.value = ''; return finish(); })
-      .catch(function () {
-        passwordInput.value = '';
-        status.textContent = Homey.__(adding ? 'pair.addFailed' : 'pair.failed');
-        // Creation can have succeeded even when its response was lost. Do not
-        // repeat sign-in/add on this screen when creation is unconfirmed.
+      .catch(function (error) {
+        phase = adding ? 'uncertain' : 'failed'; passwordInput.value = '';
+        var code = typeof error === 'string' ? error : error && error.message;
+        var key = typeof code === 'string' && Object.prototype.hasOwnProperty.call(errorKeys, code) ? errorKeys[code] : 'pair.failed';
+        show(adding ? 'pair.addFailed' : key);
+        // A lost create reply may hide an existing device. Never retry creation here.
         button.disabled = adding;
       });
   });

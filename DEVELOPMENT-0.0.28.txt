@@ -1,0 +1,41 @@
+Ziggo Next for Homey v0.0.28 — local diagnostic preparation
+
+Separate source copy and concept/v0.0.28 branch, based on the current local
+v0.0.27 source. The installed v0.0.27 and its source/installation copies remain
+untouched. No Homey connection, install, restart, command, pairing, Repair or
+publication forms part of this preparation.
+
+Only app-level stored diagnostics change. lib/auth.js, lib/ziggo.js, the device
+driver, token refresh, watchdog timer, Power controller and MQTT history remain
+byte-identical to v0.0.27. Dependency versions/overrides are unchanged; only root
+package version metadata changes in the lockfile.
+
+Routine auth events use one summary entry per ten-minute UTC bucket per app run.
+The existing string-array setting diagnosticLog and 250-entry bound are retained.
+Each summary has from/to timestamps, closed-schema counters and revision ranges.
+Expected mqtt_token HTTP 401/access_rejected remains visible as counts. Separate
+refreshReceived, sessionVerified and watchdogSucceeded counts show completions;
+a partial summary is not labeled a success. Unknown/new metadata or unexpected
+failures, repair requirements, storage errors and Power/status events stay as
+individual original entries. No tokens, cookies or arbitrary text enter summaries.
+
+Every event queues its own snapshot through the existing serialized writer,
+including partial summaries; there is no delayed buffer or new timer. Clearing
+resets both saved/cached entries and current summary state. Restarts retain old
+entries without merging a new app instance into an earlier summary. The first
+timestamp positions the entry; to marks its latest event, possibly spanning
+interleaved Power/error records. Existing legacy entries are not rewritten.
+
+Retention is bounded by entry count, with no expiry by age and no guaranteed
+minimum number of hours. One quiet check per ten minutes costs one entry rather
+than roughly fourteen. A sixteen-hour simulation covers 96 recovered checks and
+64 Power events using 160 entries. An error storm can still exhaust 250 entries.
+Summarization does not reduce the number of settings writes.
+
+Verification: the original 192 tests plus new compactor tests cover partial and
+failed refresh, strict schema handling, interleaved events, UTC boundaries, clock
+rollback, bounded retention, clear/write serialization, failed storage, restart,
+same-timestamp restart and overnight retention. Existing VM test loaders are
+extended only to load the new helper; behavioral assertions are retained.
+Build, exact counts and protected-file evidence are in the local v0.0.28 control
+directory outside the repository. Actual Homey UI/retention testing is still open.

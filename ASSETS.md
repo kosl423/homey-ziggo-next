@@ -1,6 +1,6 @@
-# Artwork provenance — v0.0.28
+# Artwork provenance — v0.0.29 local candidate
 
-The selected icons and photographs accompany this experimental GitHub prerelease and App Store Test build. Certification/artwork approval is not claimed. Technical validation does not grant rights in third-party marks or product designs.
+This local v0.0.29 candidate reuses the unchanged icons and photographs from v0.0.28. No v0.0.29 publication or App Store submission has occurred. Historical v0.0.28 permissions/publication records below do not imply a new publication by this preparation. Certification/artwork approval is not claimed. Technical validation does not grant rights in third-party marks or product designs.
 
 ## App Store lifestyle image
 

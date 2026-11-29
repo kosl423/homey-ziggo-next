@@ -1,0 +1,17 @@
+{
+  "title": {
+    "en": "Return to live TV",
+    "nl": "Terug naar live-tv"
+  },
+  "hint": {
+    "en": "Send the TV key to leave an app or menu and return to the last watched TV channel. The Mediabox must already be on. Allow time before a subsequent channel command.",
+    "nl": "Verstuur de TV-toets om een app of menu te verlaten en terug te keren naar de laatst bekeken tv-zender. De mediabox moet al aanstaan. Wacht even vóór een volgende zenderopdracht."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=ziggo_next"
+    }
+  ]
+}

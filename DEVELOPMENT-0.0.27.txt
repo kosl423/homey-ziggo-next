@@ -1,0 +1,98 @@
+Ziggo Next for Homey v0.0.27 — local preparation
+
+Status
+Local candidate based on the published v0.0.26 source (commit
+349a6b95c59f89a2eb28cc9399dda6926a2ef6fd). No Homey connection, installation,
+restart, pairing, Repair, device command, GitHub push or store submission occurred
+as part of this development step. The running v0.0.26 remains unchanged.
+
+Initial status
+Device warnings distinguish connection recovery, connected/waiting for live
+status, a pending initial request, expiry and an uncertain command outcome.
+English and Dutch warnings explain when to use the physical Ziggo remote and
+wait for Homey to follow. An expired initial request is explicitly described as
+cancelled without sending Power. A live status or completed transition clears
+the warning through the existing serialized warning queue.
+
+No controller timeout, power gate, retained-status acceptance rule, automatic
+retry, wire protocol or command routing has changed. A retained candidate is
+still insufficient authority to toggle. No unvalidated status query is added.
+
+Diagnostic clearing
+Settings now calls POST /diagnostics/clear through Homey's authenticated app API.
+The endpoint is explicitly public=false and adds no broad Homey Web API permission.
+The application clears its diagnostic memory buffer and serializes the persisted
+clear after earlier diagnostic writes. Messages accepted after the clear request
+are queued with a fresh buffer. They may legitimately appear after acknowledgment;
+pre-clear messages must not return. The button is disabled while the request is
+pending, and storage failures produce a localized, sanitized error.
+
+MQTT history, session data and pending power state are not cleared. There is still
+no MQTT reset control. Direct external replacement of diagnosticLog is outside
+the supported clearing path. A failed clear is not acknowledged as successful;
+the next clear can be retried. Shutdown awaits pending diagnostic writes.
+
+App Store preparation
+English and Dutch custom views and status warnings, short store readmes, privacy
+documentation, source/community/issue metadata and a localized changelog are
+prepared. A .homeyignore keeps tests and development notes out of the app bundle.
+The app identity, driver, capabilities and Flow definitions are retained.
+
+Six correctly sized PNG store/product drafts and two distinct 960-square SVG
+icons are now prepared from official Next Mini artwork and an original device
+outline. Redistribution/branding permission and final visual review remain open;
+see ASSETS.md. No invented or AI-generated product appearance is included.
+Power errors from the Homey on/off control and separate Power button are now
+translated at the device boundary. The controller and its diagnostic messages
+are unchanged. Final on-device language review and actual Homey mobile/web tests
+are required before submission.
+
+Validation
+192 offline tests pass: the 152 baseline tests plus 40 new tests. Coverage includes
+cached-log clearing, old queued/in-flight writes, messages after clear, concurrent
+clears, failure/retry, restart, shutdown, protected API behavior, warning sequencing,
+retained-status safety, expiry without replay, both languages, and mocked pairing/
+Repair success and failure without raw-error disclosure. The 17 additional Power
+translation tests cover all fixed failure reasons in both languages, real device
+listener routes, expiry without replay, coalescing, superseding requests, uncertain
+timeouts, raw Power/deletion, error sanitizing and English fallback.
+
+Exact hashes for the controller, capabilities, Flow files and four protected
+command/transport sections remain unchanged. Two protected routing sections now
+include one UI-error wrapper each; their tests remove only that documented wrapper
+before comparison with the unchanged original reference hashes. Behavioral tests
+exercise these translated routes with the real controller. lib/auth.js, lib/ziggo.js, lib/mqtt-history.js and
+lib/power-controller.js are byte-identical to the v0.0.26 baseline.
+
+Local debug build and validation are performed in a separate control copy with
+network/account/install/run/publish access blocked. Full publish validation still
+passes with the prepared image drafts. This is technical validation, not rights
+clearance, visual approval or certification.
+
+Targeted dependency correction (November 7, 2026)
+The indirect runtime package ip-address is pinned from 10.7.2 to 10.7.4 using
+an override. It is the only changed production dependency; direct MQTT and ws
+versions and all application runtime source files are unchanged. Homey CLI is
+pinned from 3.0.0 to 4.6.2, with scoped development overrides for sharp 0.35.5,
+tmp 0.2.7, body-parser 1.20.9 and qs 6.16.2. Local tooling requires Node.js 24+.
+192 tests, selected-asset image smoke checks, a fresh offline build and technical
+publish validation pass. Production audit: zero known findings. Full development
+audit after the first correction: one low and eleven moderate package findings
+remained, no high/critical.
+Do not interpret the absence of high findings as complete security clearance.
+No automatic forced fixes, live account calls, installation or publication.
+
+Further development dependency review (November 7, 2026)
+Scoped UUID 11.1.1 and package-json 7.0.0/Got 11.8.6 updates were checked through
+their actual CLI call sites. Ten targeted local checks pass; production packages
+and application source remain unchanged. The full audit now reports one low and
+five moderate package findings, representing two underlying issues: deepmerge
+and the older parseuri chain. See SECURITY-REVIEW.md for the exposure assessment
+and the incompatible parser-upgrade finding. No vulnerable package is claimed
+fixed solely because it is in the development tree.
+
+Limits
+Offline tests do not prove the new views/API on an actual Homey. Store acceptance,
+third-party account compatibility, native clipboard behavior, imagery approval,
+on-device translations and long-term reconnect recovery remain unverified. See
+STORE-PREPARATION.md and PRIVACY.md for the detailed remaining work and semantics.

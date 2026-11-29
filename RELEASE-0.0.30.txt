@@ -1,0 +1,20 @@
+Ziggo Next for Homey v0.0.30
+Experimental prerelease — November 29, 2026
+
+CHANGES SINCE THE GITHUB v0.0.28 RELEASE
+- Add Return to live TV / Terug naar live-tv, sending one TV key through the existing authenticated device transport. The box must already be on. The action does not send Power or Home, select a channel or retry a failed key.
+- Include the corrected v0.0.29 single-screen pairing route, stage-specific localized errors, English fallback and restored browser status messages. Duplicate-creation protection and finish-only retries remain in place.
+- Keep the app/driver identity, capabilities, Power controller, authentication, MQTT transport and channel-selection behavior. No dependency updates in this publication step.
+
+VALIDATION
+293 offline application tests pass. Local source/build validation and the installed archive were verified on November 28. The owner's in-place v0.0.29-to-v0.0.30 installation retained the existing Next Mini and all 123 Flow definitions checked at installation.
+On November 28, the owner confirmed supervised Netflix and Prime Video tests: each streaming service closed and the last watched TV channel appeared without the Home menu. Command completion and the owner's visual confirmation were recorded separately.
+Videoland, regular Next, repeated use while live TV is playing, subsequent channel selection/delay and long-term use of the new action remain untested. Successful command publication alone does not prove visible picture or completed tuning. Full fresh pairing and resolution of Wesley's report remain unverified.
+
+INSTALLATION AND DISTRIBUTION
+Use the v0.0.30 source/tag for manual CLI installation; see README.md. CLI and Store builds share an app ID. Do not uninstall as a routine update step. The successful upgrade on the owner's Mini is not a universal migration guarantee.
+This is a GitHub prerelease. It does not update the Homey App Store, request certification, install anything on a Homey or change Flows. No current Athom approval or distribution status is claimed.
+Production/development dependency audits dated November 15 remain historical; no new security audit was performed for this publication. See SECURITY-REVIEW.md, ASSETS.md and NOTICE.txt for existing advisories and asset conditions.
+
+https://github.com/kosl423/homey-ziggo-next
+https://community.homey.app/t/160299

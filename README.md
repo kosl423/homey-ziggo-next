@@ -2,11 +2,15 @@
 
 Independent community integration connecting Homey Pro to Ziggo Netherlands services. No additional bridge is required. This is not an official Ziggo app; no Ziggo or Athom endorsement is claimed.
 
-## v0.0.28 experimental prerelease
+## v0.0.30 experimental prerelease
 
-The corresponding [App Store Test version](https://homey.app/nl-nl/app/nl.koos.ziggonextpoc/test/) was submitted for certification with automatic Live publication disabled. Certification approval is not claimed. This GitHub release does not update your installed app or publish to Athom Live.
+Published to GitHub on 29 November 2026 from the corrected v0.0.29 source and the v0.0.30 installation tested by the owner on 28 November. Adds **Return to live TV** / **Terug naar live-tv**, sending the `TV` key through the existing authenticated device transport. Supervised Next Mini tests on 28 November confirmed return from Netflix and Prime Video to the last watched TV channel without opening the Home menu. Videoland, regular Next, repeated use during live TV and subsequent channel selection remain untested. See [v0.0.30 release notes](RELEASE-0.0.30.txt).
 
-Compared with v0.0.26: clearer initial-status warnings; corrected diagnostic clearing; English/Dutch UI and error-handling improvements; original icons and new photographs; dependency maintenance; compact authentication diagnostics. See [release notes](RELEASE-0.0.28.txt).
+The box must already be on. A successfully published command does not confirm that live TV is visible. Allow time before running a subsequent channel action; a reliable delay has not yet been measured. Home (`MediaTopMenu`) and television power are separate commands.
+
+The app and driver IDs remain unchanged. An in-place installation replaces the existing version; this is not a second independent app on Homey. Existing capabilities, pairing, Repair, power handling and channel selection are retained. The owner's in-place upgrade retained the existing Mini and all 123 Flow definitions checked at installation. This is limited evidence from one installation, not a universal preservation guarantee. This GitHub prerelease does not update the App Store or install anything on Homey. The App Store link below does not distribute v0.0.30.
+
+The preceding v0.0.29 pairing correction and Dutch empty-input feedback were tested previously on the owner's existing installation. Full fresh pairing and resolution of Wesley's report remain unverified. Other sections below retain historical compatibility and installation context.
 
 ## Requirements and tested models
 
@@ -15,9 +19,11 @@ Compared with v0.0.26: clearer initial-status warnings; corrected diagnostic cle
 - **Regular Next:** a user reports power control, remote status, channel selection/navigation and daily connectivity with the older CLI v0.0.23. Later morning startup channel selection was not consistently successful. This is not regular-Next v0.0.28 field-test evidence.
 - Homey Cloud, multiple-box accounts and other hardware/configurations are outside the validated scope.
 
-## Install from the App Store Test page
+## Baseline App Store Test installation instructions
 
 Installing the app and adding the box are separate steps. Installation does not automatically create a device tile or open Ziggo sign-in. Use your own Homey app or [web app](https://my.homey.app/); ChatGPT is not required.
+
+These instructions describe the existing Test release, not an installation of this GitHub v0.0.30 prerelease. In v0.0.30, the single custom pairing screen is used without the redundant Next/add_devices route.
 
 1. Open the [Test page](https://homey.app/nl-nl/app/nl.koos.ziggonextpoc/test/), sign in to Homey, select the correct Homey Pro and install the app.
 2. Choose **Devices → Add device → Ziggo Next → Ziggo Next Mini → Connect**. Tested Dutch web path: **Apparaten → Voeg toe… → Nieuw Apparaat → Ziggo Next → Ziggo Next Mini → Verbinden**. Labels may differ by client/language. If searching only shows the other Ziggo app, clear the search and select **Ziggo Next** under installed brands. Check the selected Homey Pro, particularly if the web app initially shows an empty Cloud profile.
@@ -34,7 +40,7 @@ A matching device name does not restore references. A Flow may appear intact des
 
 ## Manual CLI installation and development
 
-Use **Node.js 24+** for the pinned development tools. The runtime declaration remains Node.js>=18; the Homey firmware requirement above also applies. Download/extract the v0.0.28 source or check out the tag, then open a terminal in the folder containing package.json.
+Use **Node.js 24+** for the pinned development tools. The runtime declaration remains Node.js>=18; the Homey firmware requirement above also applies. For this prerelease, download/extract the v0.0.30 source or check out tag v0.0.30, then open its source directory. For historical releases, download/extract the corresponding source or check out its tag, then open a terminal in the folder containing package.json.
 
 Run these commands in order:
 
@@ -53,6 +59,7 @@ A CLI authorization/upload-retry problem has been observed, including a subseque
 
 - State-aware ON/standby and a separate Power button, protected by live initial status; uncertain Power transmissions are not blindly replayed.
 - Ziggo MQTT power updates, automatic session renewal and reconnect attempts.
+- Return to live TV from streaming through the TV key; the box must already be on.
 - Channel up/down, digits, navigation, OK/Back; channel-number Flow action accepting integers1–9999.
 - English/Dutch pairing, Repair, settings, warnings and user-facing errors.
 - Persistent MQTT connection history capped at 50 events with read-only viewing/copying.
@@ -70,9 +77,9 @@ Clear diagnostics resets the ordinary log and summary counters, not MQTT history
 
 **Remaining validation:** explicit network loss/recovery; complete EN/NL mobile/web/Repair/error-path review; direct CLI-to-Store preservation; regular-Next v0.0.28 field testing. Ziggo service changes/outages can affect operation. Athom certification, artwork and separate-listing review are not presumed complete.
 
-## Validation and field observations
+## Historical v0.0.28 field observations
 
-233 offline application tests pass. Next Mini checks include upgrades, physical remote/Homey power, initial warnings, diagnostic viewing/copying/clearing, icon recognition and clean Store Test installation with Dutch web sign-in. After manual Flow-reference repair, one supervised ON/OFF/TV-follow/visible-RTL4 cycle passed. This is not a guarantee for every installation.
+The v0.0.28 baseline passed 233 offline application tests; its Next Mini checks include upgrades, physical remote/Homey power, initial warnings, diagnostic viewing/copying/clearing, icon recognition and clean Store Test installation with Dutch web sign-in. After manual Flow-reference repair, one supervised ON/OFF/TV-follow/visible-RTL4 cycle passed. This is not a guarantee for every installation.
 
 The November 15 read-only check found v0.0.28 enabled/not crashed and the Mini available without warning. Retained records contained 158 watchdog successes,158 successful refreshes, seven completed Power transitions and the same four MQTT startup events as after pairing, with no later registered reconnect/restart/outage. Diagnostics retained 233/250 entries and approximately 26h35m, including the whole night. Earlier observations reached36h10m. Retention varies with activity. These observations do not independently prove picture/sound/channel correctness or uninterrupted uptime over all prior days; one log row was not classified by the inspection parser.
 

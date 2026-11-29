@@ -1,0 +1,20 @@
+Ziggo Next for Homey v0.0.29 — local candidate
+Prepared November 15, 2026. Revised local candidate; this revision is not installed or published.
+
+SCOPE
+Based on the reviewed v0.0.28 pairing correction. One custom pairing route replaces the redundant Next/add_devices path. Step messages distinguish connection settings/sign-in, Mediabox discovery/validation, Homey device creation and screen completion. English/Dutch safe errors identify the failed stage; English fallback remains readable if translation lookup fails.
+
+SAFETY AND DIAGNOSTICS
+No premature PAIR-success claim: login success, discovery completion and validated payload are distinct from a created Homey device. Diagnostics use fixed safe labels, bounded box counts and optional HTTP status, without credentials, tokens, cookies, account/device IDs or raw responses. Double clicks and concurrent session requests are guarded. If creation is unconfirmed, inspect existing devices before retry; Finish retry repeats only screen closing. No automatic retry/reinstall/Repair is introduced.
+
+UNCHANGED
+App ID, capabilities, Flow-card identities, authentication/session renewal, MQTT, watchdog, Power controller, Repair implementation, dependencies and images remain based on v0.0.28. Version metadata and startup log labels now identify0.0.29. These updates do not alter the running app or Flows.
+
+VALIDATION AND OPEN CHECKS
+285 offline application tests (233 existing + 52 pairing cases), including a browser-like Window.status string accessor. The initial v0.0.29 build was installed on the owner's Homey, retaining the existing Mini and Flows. A limited Dutch web screen review found missing empty-input feedback. This local revision renames the DOM reference to statusElement so the browser's global Window.status does not intercept it. The revised build has not been installed or reviewed on Homey. Full real sign-in/device creation, mobile/English screen review and a remedy for Wesley remain unconfirmed. Technical validation is not Athom certification. An unresolved host-create reply can remain pending; a timeout must not authorize duplicate creation.
+
+Requirements remain Homey Pro/Homey10+, internet and exactly one assigned Mediabox on a Ziggo Netherlands account. Next Mini is the primary tested baseline model. Regular-Next v0.0.28/v0.0.29 and startup channel readiness remain unverified; this pairing correction does not change channel selection or demonstrate a remedy for Fred's startup report. Explicit network-outage recovery, full bilingual client/Repair review and direct CLI-to-Store preservation remain open.
+
+Existing CLI/Store installations share an app ID. Do not uninstall routinely; a clean reinstall may create a new device ID and require manual Flow-reference repair. Existing v0.0.28 installation/retention observations are historical evidence, not a v0.0.29 field test. No minimum diagnostic retention in hours is promised.
+
+The existing App Store Test link and GitHubv0.0.28 publication are not updated by this local preparation. A future installation, upload, certification or publication requires its own instruction. No Live publication authorized or performed.

@@ -509,7 +509,14 @@ test('protected behavior retains its hashes except documented UI wrappers and im
       assert.ok(source.startsWith('{' + newline + imageBlock));
       // Remove only the added image property; the original driver definition,
       // including capabilities and pairing/Repair routes, must remain byte-exact.
-      bytes = Buffer.from(source.replace(imageBlock,''));
+      const withoutImages = source.replace(imageBlock,'');
+      // Reviewed pairing-only exception. Original reference hashes stay immutable.
+      assert.deepEqual(JSON.parse(withoutImages).pair, [{ id: 'ziggo_login' }]);
+      const previousPair = [{ id: 'ziggo_login', navigation: { next: 'add_devices' } },
+        { id: 'add_devices', template: 'add_devices' }];
+      const restored = withoutImages.replace(/"pair": \[[\s\S]*?\n  \]/,
+        '"pair": ' + JSON.stringify(previousPair, null, 2).replaceAll('\n', '\n  '));
+      bytes = Buffer.from(restored);
     }
     const actual = createHash('sha256').update(bytes).digest('hex').toUpperCase();
     assert.equal(actual, expected, file);

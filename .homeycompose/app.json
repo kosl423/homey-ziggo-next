@@ -1,6 +1,6 @@
 {
   "id": "nl.koos.ziggonextpoc",
-  "version": "0.0.28",
+  "version": "0.0.30",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "runtime": "nodejs",

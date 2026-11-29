@@ -6,13 +6,21 @@ const { DiagnosticCompactor } = require('./lib/diagnostic-compactor');
 
 class ZiggoNextApp extends Homey.App {
   async onInit() {
-    this.log('Ziggo Next v0.0.28 gestart.');
-    this.recordDiag('APP v0.0.28 gestart');
+    this.log('Ziggo Next v0.0.30 gestart.');
+    this.recordDiag('APP v0.0.30 gestart');
     const goToChannel = this.homey.flow.getActionCard('go_to_channel');
     goToChannel.registerRunListener(async args => {
       const channel = Number(args.channel);
       if (!args.device) throw new Error(text(this.homey, 'errors.noDevice'));
       try { await args.device.goToChannel(channel); } catch (error) { throw userError(this.homey, error); }
+      return true;
+    });
+    const returnToLiveTv = this.homey.flow.getActionCard('return_to_live_tv');
+    returnToLiveTv.registerRunListener(async args => {
+      if (!args.device) throw new Error(text(this.homey, 'errors.noDevice'));
+      // TV returns to the last live channel. MediaTopMenu opens Home instead.
+      // Await publication; this is not confirmation of the picture on screen.
+      try { await args.device.sendKey('TV'); } catch (error) { throw userError(this.homey, error); }
       return true;
     });
   }

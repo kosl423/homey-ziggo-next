@@ -9,74 +9,82 @@ class ZiggoNextDriver extends Homey.Driver {
   }
 
   async onInit() {
-    this.log('Ziggo Next-driver v0.0.27 gestart.');
+    this.log('Ziggo Next-driver v0.0.30 gestart.');
   }
 
   async onPair(session) {
-    this.log('Pairing: sessie gestart; handlers registreren...');
-
-    session.setHandler('showView', async viewId => {
-      this.log(`Pairing: view geopend: ${viewId}`);
-    });
-
+    let busy = false;
+    const phases = new Set(['config', 'login', 'discovery', 'validation']);
+    const progress = phase => {
+      if (!phases.has(phase)) return;
+      try { Promise.resolve(session.emit?.('pair_progress', { phase })).catch(() => {}); } catch (_) {}
+    };
+    const diagnostic = (event, phase, fields = {}) => {
+      // Fixed labels/counts only. Never retain request data, IDs or raw errors.
+      const safe = { phase };
+      if (Number.isInteger(fields.count) && fields.count >= 0) safe.count = Math.min(fields.count, 1000);
+      if (Number.isInteger(fields.status) && fields.status >= 100 && fields.status <= 599) safe.status = fields.status;
+      try { this.homey.app.recordDiag('PAIR ' + event + ' ' + JSON.stringify(safe)); } catch (_) {}
+    };
     session.setHandler('pair_ziggo', async data => {
-      this.log('Pairing: pair_ziggo event ontvangen.');
-
-      const username = String(data?.username || '').trim();
-      const password = String(data?.password || '');
-
-      if (!username || !password) {
-        throw new Error('Vul je Ziggo-gebruikersnaam en wachtwoord in.');
-      }
-
-      this.log('Pairing: Ziggo-login en Mediabox-detectie gestart...');
-
-      const {
-        session: ziggoSession,
-        config,
-        cookies
-      } = await Ziggo.login(username, password, { diagnostic: (event, fields) => this.authDiagnostic(event, fields) });
-
-      this.homey.app.recordDiag('PAIR succesvol');
-      
-      const { devices, customer } =
-        await Ziggo.getDevices(config, ziggoSession, cookies, { diagnostic: (event, fields) => this.authDiagnostic(event, fields) });
-
-      if (devices.length !== 1) {
-        throw new Error(
-          `Veiligheidsstop: verwacht precies 1 Mediabox, maar vond ${devices.length}.`
-        );
-      }
-
-      const d = devices[0];
-
-      if (!d?.deviceId) {
-        throw new Error('Geen bruikbare device-ID gevonden.');
-      }
-
-      // Password is deliberately NOT persisted.
-      // Only Ziggo session tokens/cookies are stored on Homey.
-      return {
-        name:
-          d?.settings?.deviceName ||
-          d?.settings?.name ||
-          d?.name ||
-          'Ziggo Next Mini',
-
-        data: {
-          id: d.deviceId
-        },
-
-        store: {
-          username: ziggoSession.username || username,
-          householdId: ziggoSession.householdId,
-          accessToken: ziggoSession.accessToken,
-          refreshToken: ziggoSession.refreshToken,
-          refreshTokenExpiry: ziggoSession.refreshTokenExpiry || null,
-          hashedCustomerId: customer?.hashedCustomerId || null,
-          cookieHeader: cookies || ''
-        }
-      };
+      if (busy) throw new Error('PAIR_BUSY');
+      busy = true;
+      let phase = 'login';
+      try {
+        const username = typeof data?.username === 'string' ? data.username.trim() : '';
+        const password = typeof data?.password === 'string' ? data.password : '';
+        if (!username || !password) throw new Error('PAIR_REQUIRED');
+        phase = 'config'; progress(phase);
+        diagnostic('login.started', phase);
+        const { session: ziggoSession, config, cookies } = await Ziggo.login(username, password, {
+          diagnostic: (event, fields = {}) => {
+            this.authDiagnostic(event, fields);
+            if (event === 'auth.request' && ['config', 'login'].includes(fields.phase)) {
+              phase = fields.phase; progress(phase);
+            }
+          },
+        });
+        diagnostic('login.succeeded', 'login');
+        phase = 'discovery'; progress(phase); diagnostic('discovery.started', phase);
+        const { devices, customer } = await Ziggo.getDevices(config, ziggoSession, cookies, {
+          diagnostic: (event, fields) => this.authDiagnostic(event, fields),
+        });
+        if (!Array.isArray(devices)) throw new Error('PAIR_DISCOVERY_FAILED');
+        diagnostic('discovery.completed', phase, { count: devices.length });
+        phase = 'validation'; progress(phase);
+        if (devices.length === 0) throw new Error('PAIR_NO_DEVICE');
+        if (devices.length > 1) throw new Error('PAIR_MULTIPLE_DEVICES');
+        const d = devices[0];
+        if (typeof d?.deviceId !== 'string' || !d.deviceId.trim()) throw new Error('PAIR_INVALID_DEVICE');
+        const name = [d.settings?.deviceName, d.settings?.name, d.name]
+          .find(value => typeof value === 'string' && value.trim());
+        diagnostic('device.validated', phase);
+        // A validated payload is not proof of successful Homey device creation.
+        return {
+          name: name ? name.trim() : 'Ziggo Next Mini',
+          data: { id: d.deviceId },
+          store: {
+            username: ziggoSession.username || username,
+            householdId: ziggoSession.householdId,
+            accessToken: ziggoSession.accessToken,
+            refreshToken: ziggoSession.refreshToken,
+            refreshTokenExpiry: ziggoSession.refreshTokenExpiry || null,
+            hashedCustomerId: customer?.hashedCustomerId || null,
+            cookieHeader: cookies || '',
+          },
+        };
+      } catch (error) {
+        const known = new Set(['PAIR_REQUIRED', 'PAIR_NO_DEVICE', 'PAIR_MULTIPLE_DEVICES',
+          'PAIR_INVALID_DEVICE', 'PAIR_DISCOVERY_FAILED']);
+        const code = known.has(error?.message) ? error.message
+          : phase === 'discovery' ? 'PAIR_DISCOVERY_FAILED'
+          : error?.phase === 'config' || phase === 'config' ? 'PAIR_CONFIG_FAILED'
+          : error?.phase === 'login' && [401, 403].includes(error.status) ? 'PAIR_LOGIN_REJECTED'
+          : 'PAIR_LOGIN_FAILED';
+        diagnostic(code.slice(5).toLowerCase(), phase, { status: error?.status });
+        // Only a fixed safe code crosses the UI bridge, not a raw service error.
+        throw new Error(code);
+      } finally { busy = false; }
     });
   }
 
