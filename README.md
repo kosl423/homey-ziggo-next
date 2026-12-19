@@ -66,7 +66,9 @@ Versions up to and including v0.0.34, including the current Live version v0.0.31
 
 From v0.0.35, and therefore also in test version v0.0.39, remote-control commands are no longer published as retained messages. This prevents the app from leaving new commands behind.
 
-**Updating does not remove a command that was retained earlier.** If your Mediabox still turns on or off unexpectedly after updating, please report it in the [community topic](https://community.homey.app/t/160299). Mention your app version, Mediabox model and the time at which it happened.
+**Updating does not remove a command that was retained earlier.** Version v0.0.40, which is in development and has not been published, adds **Advanced recovery** to the app settings. It asks the Ziggo server once to remove a stored key press. You start it yourself, it only runs when Homey has received a current standby status, and it can be used only once. Whether a command was stored or removed cannot be checked directly.
+
+If your Mediabox still turns on or off unexpectedly after updating, please report it in the [community topic](https://community.homey.app/t/160299). Mention your app version, Mediabox model and the time at which it happened.
 
 ### On/off status after a restart
 

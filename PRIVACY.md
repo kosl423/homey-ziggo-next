@@ -6,7 +6,7 @@ This is an independent community integration. The app communicates from Homey to
 
 The password is used for sign-in and is not deliberately persisted by the app. Pairing and Repair views clear their password input after completion or failure. This does not claim secure erasure from browser or runtime memory.
 
-Homey's device store contains the username, account/device identifiers, session tokens, cookies and refresh state needed to maintain the connection. A pending power-transition record can also be stored to prevent unsafe replay after restart. Existing legacy session fields are retained for migration compatibility. These records are sensitive and should not be shared.
+Homey's device store contains the username, account/device identifiers, session tokens, cookies and refresh state needed to maintain the connection. A pending power-transition record can also be stored to prevent unsafe replay after restart. If you use Advanced recovery, its state, time and a short result code are stored to prevent it from running again; this record contains no identifiers. Existing legacy session fields are retained for migration compatibility. These records are sensitive and should not be shared.
 
 ## Diagnostics
 
@@ -26,7 +26,7 @@ Summary timestamps identify the first event in a window; `to` identifies its lat
 
 The settings action Clear diagnostics clears the ordinary saved log, its in-memory buffer and current summary counters through an authenticated endpoint. It does not clear session credentials, the pending power record or MQTT history. Older queued writes finish before acknowledgment; entries recorded after the clear request can legitimately appear afterward. Failed clearing is reported. External direct modification of the setting is unsupported.
 
-There is no MQTT reset control in this candidate. Removing the app removes its app settings; removing the Homey device removes that device's store through Homey's normal lifecycle. This does not claim deletion of old Homey backups or data held by Ziggo. Ziggo's own data practices are outside this app's control.
+MQTT history has no reset control. Clear diagnostics does not clear the Advanced recovery record. Removing the app removes its app settings; removing the Homey device removes that device's store through Homey's normal lifecycle. This does not claim deletion of old Homey backups or data held by Ziggo. Ziggo's own data practices are outside this app's control.
 
 ## Reporting issues
 
