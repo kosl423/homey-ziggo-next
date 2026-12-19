@@ -1,19 +1,23 @@
 {
+  "0.0.34": {
+    "en": "Clearer instructions when starting the app. Improved version reporting in diagnostics.",
+    "nl": "Duidelijkere instructies bij het opstarten. Verbeterde versievermelding in de diagnostiek."
+  },
   "0.0.31": {
-    "en": "Update the App Store images to show the Ziggo Next television experience in a realistic daytime living room. No functional changes compared with v0.0.30.",
-    "nl": "Vernieuw de App Store-afbeeldingen met de Ziggo Next-televisie-ervaring in een realistische woonkamer overdag. Geen functionele wijzigingen ten opzichte van v0.0.30."
+    "en": "App Store images updated.",
+    "nl": "App Store-afbeeldingen gewijzigd."
   },
   "0.0.30": {
-    "en": "Add the Return to live TV Flow action, sending the TV key through the existing authenticated transport. Local development candidate; network-key behavior from Netflix and Videoland has not yet been field-tested.",
-    "nl": "Voeg de Flowactie Terug naar live-tv toe via het TV-commando en de bestaande aangemelde verbinding. Lokale ontwikkelversie; de netwerktoets is nog niet vanuit Netflix en Videoland in de praktijk getest."
+    "en": "Added the Return to live TV action. Expanded MQTT diagnostics with connection history.",
+    "nl": "Actie ‘Terug naar live-tv’ toegevoegd. MQTT-diagnostiek uitgebreid met verbindingsgeschiedenis."
   },
   "0.0.29": {
-    "en": "Use one custom pairing route with clear sign-in, discovery, creation and completion steps. Add safe stage-specific errors, English fallback and accurate diagnostics; preserve duplicate-creation protection and finish-only retries. Fix missing browser status messages. Remote/Homey ON/OFF and Dutch web empty-input feedback passed supervised field checks on an existing Next Mini. Full fresh pairing remains unverified; this version is not yet released through the App Store.",
-    "nl": "Gebruik één koppelroute met duidelijke stappen voor aanmelden, boxdetectie, toevoegen en afronden. Voeg veilige foutmeldingen per stap, Engelse terugval en juiste diagnose toe; behoud bescherming tegen dubbel toevoegen en herhaal alleen de afsluiting. Herstel ontbrekende browsermeldingen. Aan/uit via afstandsbediening en Homey en de Nederlandse webmelding bij lege invoer zijn in de praktijk getest met een bestaande Next Mini. Volledig opnieuw koppelen is nog niet bewezen; deze versie is nog niet via de App Store uitgebracht."
+    "en": "Improved the pairing procedure. Improved sign-in and error handling.",
+    "nl": "Koppelprocedure verbeterd. Aanmeldproces en foutafhandeling verbeterd."
   },
   "0.0.28": {
-    "en": "Summarize routine authentication diagnostics in ten-minute windows, preserve errors and Power events separately, and improve the Next Mini device icon. Includes clearer initial status, corrected diagnostic clearing and English/Dutch Power errors from the preceding local candidate. Correct English navigation labels and localize button/unavailability errors. Distinguish pairing/Repair operation failures from screen-closing failures and avoid repeating completed operations.",
-    "nl": "Vat normale authenticatiediagnose per tien minuten samen, behoud fouten en Power-gebeurtenissen apart en verbeter het Next Mini-apparaaticoon. Inclusief duidelijkere beginstatus, hersteld diagnose wissen en Engelse/Nederlandse Power-fouten uit de vorige lokale kandidaat. Corrigeer Engelse navigatietitels en vertaal knop- en onbeschikbaarmeldingen. Onderscheid fouten bij koppelen/Repareren van fouten bij het sluiten van het scherm en voorkom herhaling van afgeronde handelingen."
+    "en": "Compacted authentication diagnostics. Improved diagnostic clearing, status and error messages, and the Next Mini device icon.",
+    "nl": "Authenticatiediagnostiek compacter gemaakt. Diagnose wissen, status- en foutmeldingen en het Next Mini-apparaaticoon verbeterd."
   },
   "0.0.27": {
     "en": "Clarify initial live status, fix diagnostic clearing and prepare translated views for App Store review. Local candidate; not submitted.",

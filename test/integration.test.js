@@ -251,7 +251,7 @@ test('malformed message before SUBACK invalidates that subscription generation',
 
 test('retained-only initialization warns clearly; valid live status clears warning',async()=>{
   const h=deviceHarness();await h.d.onInit();await flush();const m=h.monitors[0];m.onConnect();m.onSubscribed();
-  h.status('ONLINE_STANDBY',{retain:true});await flush();assert.match(h.warnings.at(-1),/live status/);
+  h.status('ONLINE_STANDBY',{retain:true});await flush();assert.equal(h.warnings.at(-1),require('../locales/en.json').status.waiting);
   assert.deepEqual(h.calls,[]);h.status('ONLINE_STANDBY');await flush();assert.equal(h.warnings.at(-1),null);
   await h.d.onDeleted();
 });

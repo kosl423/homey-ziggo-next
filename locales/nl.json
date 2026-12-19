@@ -15,10 +15,10 @@
     "session_conflict": "Tegenstrijdige sessiegegevens gevonden. Gebruik Repareren om opnieuw aan te melden."
   },
   "status": {
-    "waiting": "Verbonden, wacht op live status. Schakel de Mini één keer met de Ziggo-afstandsbediening en wacht totdat Homey volgt. Power wordt pas verstuurd als een actuele beginstatus bekend is.",
+    "waiting": "Wachten op de status van je Ziggo Next. Zet de mediabox aan of uit met de originele Ziggo-afstandsbediening. Zodra Homey de status ontvangt, werkt de aan/uit-bediening weer. Blijft de melding staan? Probeer het opnieuw.",
     "disconnected": "Statusverbinding wordt hersteld. Power wacht op een betrouwbare live status.",
-    "pending": "Wacht maximaal 10 seconden op live status. Er is geen Power-opdracht verstuurd. Schakel de Mini één keer met de Ziggo-afstandsbediening.",
-    "expired": "Geen live beginstatus ontvangen; dit verzoek is geannuleerd zonder Power te versturen. Schakel de Mini met de Ziggo-afstandsbediening, wacht totdat Homey volgt en probeer opnieuw.",
+    "pending": "Homey wacht maximaal 10 seconden op de status van je Ziggo Next. Er is nog niets verstuurd.",
+    "expired": "Homey heeft de status van je Ziggo Next niet op tijd ontvangen. Er is niets verstuurd. Zet je Ziggo Next aan of uit met de originele Ziggo-afstandsbediening en probeer het daarna opnieuw.",
     "uncertain": "De uitkomst van de vorige Power-opdracht is onzeker. Wacht op een live statusupdate voordat je opnieuw bedient.",
     "commandFailed": "De Power-opdracht is niet bevestigd. Controleer de statusverbinding en wacht op een live statusupdate."
   },
@@ -36,7 +36,7 @@
     "diagRetention": "Normale aanmeldcontroles worden per tien minuten samengevat, met begin/eindtijd in UTC en aantallen. Onverwachte fouten en Power-gebeurtenissen blijven apart staan. De nieuwste 250 regels worden bewaard; bij veel activiteit kan een hele nacht alsnog niet passen.",
     "title": "Ziggo Next diagnose",
     "intro": "Bekijk de verbinding en recente gebeurtenissen. Controleer diagnosegegevens voordat je ze deelt.",
-    "statusHelp": "Na opstarten of opnieuw verbinden betekent Verbonden nog niet dat live powerstatus bekend is. Waarschuwt het apparaat dat het op live status wacht? Schakel de Mini dan één keer met de Ziggo-afstandsbediening en wacht totdat Homey volgt. Alleen een opgeslagen status is nooit toestemming voor een Power-opdracht.",
+    "statusHelp": "Na een herstart of nieuwe verbinding kent Homey de aan/uit-status van je Ziggo Next soms nog niet. Zie je een melding bij het apparaat? Zet je Ziggo Next dan aan of uit met de originele Ziggo-afstandsbediening. Tot Homey de status heeft ontvangen, stuurt Homey geen aan/uit-opdracht.",
     "refresh": "Diagnose verversen",
     "clear": "Diagnose wissen",
     "clearHelp": "Wis het gewone diagnoselog. Nieuwe gebeurtenissen kunnen daarna verschijnen. MQTT-geschiedenis en aanmeldgegevens blijven bewaard.",
@@ -62,11 +62,11 @@
   },
   "pair": {
     "title": "Ziggo Next Mini koppelen",
-    "intro": "Je wachtwoord wordt alleen gebruikt om aan te melden en wordt niet opgeslagen. Sessietokens en cookies worden op Homey bewaard om de verbinding te onderhouden. Precies één toegewezen Mediabox wordt ondersteund. Schakel na koppelen de Mini één keer met de Ziggo-afstandsbediening en wacht op live status in Homey.",
+    "intro": "Je wachtwoord wordt alleen gebruikt om aan te melden en wordt niet opgeslagen. Sessietokens en cookies worden op Homey bewaard om de verbinding te onderhouden. Precies één toegewezen Mediabox wordt ondersteund. Zet je Ziggo Next na het koppelen aan of uit met de originele Ziggo-afstandsbediening, zodat Homey de status ontvangt.",
     "button": "Koppel mijn Ziggo Next Mini",
     "busy": "Aanmelden en Mediabox zoeken…",
     "found": "Stap 3/4: Mediabox gevonden. Toevoegen aan Homey… Klik niet opnieuw.",
-    "done": "Mediabox toegevoegd. Wacht op live status voordat je Power gebruikt.",
+    "done": "Ziggo Next toegevoegd. Zet hem aan of uit met de originele Ziggo-afstandsbediening, zodat Homey de status ontvangt.",
     "failed": "Aanmelden of Mediabox-controle is mislukt. Controleer je gegevens en verbinding en zorg dat precies één Mediabox aan het account is toegewezen.",
     "addFailed": "Toevoegen van de Mediabox kon niet worden bevestigd. Sluit dit scherm en controleer je Homey-apparaten voordat je opnieuw probeert toe te voegen.",
     "finish": "Afronden",
@@ -87,10 +87,10 @@
   },
   "repair": {
     "title": "Ziggo Next Mini repareren",
-    "intro": "Meld opnieuw aan om de sessie van deze Mediabox te herstellen. Je wachtwoord wordt niet opgeslagen. De gevonden Mediabox moet overeenkomen met het bestaande apparaat. Wacht na reparatie op live status; gebruik zo nodig één keer de Ziggo-afstandsbediening.",
+    "intro": "Meld opnieuw aan om de sessie van deze Mediabox te herstellen. Je wachtwoord wordt niet opgeslagen. De gevonden Mediabox moet overeenkomen met het bestaande apparaat. Zet je Ziggo Next daarna zo nodig aan of uit met de originele Ziggo-afstandsbediening.",
     "button": "Ziggo-verbinding herstellen",
     "busy": "Aanmelden en verbinding herstellen…",
-    "done": "Verbinding hersteld. Wacht op live status voordat je Power gebruikt.",
+    "done": "Verbinding hersteld. Zet je Ziggo Next zo nodig aan of uit met de originele Ziggo-afstandsbediening.",
     "failed": "Herstellen van de verbinding kon niet worden bevestigd. Controleer je gegevens en verbinding en gebruik het account van de bestaande Mediabox.",
     "finish": "Afronden",
     "finishFailed": "De verbinding is hersteld, maar dit scherm kon niet sluiten. Kies Afronden om opnieuw te sluiten; aanmelden en herstellen worden niet herhaald."

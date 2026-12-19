@@ -9,7 +9,9 @@ class ZiggoNextDriver extends Homey.Driver {
   }
 
   async onInit() {
-    this.log('Ziggo Next-driver v0.0.30 gestart.');
+    // Version comes from the Homey manifest (app.json); test doubles may omit it.
+    const version = this.homey?.manifest?.version || 'onbekend';
+    this.log(`Ziggo Next-driver v${version} gestart.`);
   }
 
   async onPair(session) {

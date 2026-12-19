@@ -6,8 +6,10 @@ const { DiagnosticCompactor } = require('./lib/diagnostic-compactor');
 
 class ZiggoNextApp extends Homey.App {
   async onInit() {
-    this.log('Ziggo Next v0.0.30 gestart.');
-    this.recordDiag('APP v0.0.30 gestart');
+    // Version comes from the Homey manifest (app.json); test doubles may omit it.
+    const version = this.homey?.manifest?.version || 'onbekend';
+    this.log(`Ziggo Next v${version} gestart.`);
+    this.recordDiag(`APP v${version} gestart`);
     const goToChannel = this.homey.flow.getActionCard('go_to_channel');
     goToChannel.registerRunListener(async args => {
       const channel = Number(args.channel);

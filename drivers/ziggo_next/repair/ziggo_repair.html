@@ -2,7 +2,7 @@
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body class="homey-widget-full">
 <div class="homey-form-group"><label data-i18n="login.username" class="homey-form-label" for="username">Ziggo username</label><input class="homey-form-input" id="username" type="email" autocomplete="username"></div>
 <div class="homey-form-group"><label data-i18n="login.password" class="homey-form-label" for="password">Password</label><input class="homey-form-input" id="password" type="password" autocomplete="current-password"></div>
-<p data-i18n="repair.intro" >Sign in again to restore this Mediabox session. Your password is not stored. The discovered Mediabox must match the existing device. After repair, wait for live status; use the Ziggo remote once if necessary.</p><button id="repair" data-i18n="repair.button" class="homey-button-primary-full">Restore Ziggo connection</button><p id="status" role="status" aria-live="polite"></p>
+<p data-i18n="repair.intro" >Sign in again to restore this Mediabox session. Your password is not stored. The discovered Mediabox must match the existing device. Afterwards, turn your Ziggo Next on or off using the original Ziggo remote if needed.</p><button id="repair" data-i18n="repair.button" class="homey-button-primary-full">Restore Ziggo connection</button><p id="status" role="status" aria-live="polite"></p>
 <script type="application/javascript">
   Homey.setTitle(Homey.__('repair.title'));
   var button = document.getElementById('repair');

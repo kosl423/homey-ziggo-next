@@ -15,10 +15,10 @@
     "session_conflict": "Conflicting session data was detected. Use Repair to sign in again."
   },
   "status": {
-    "waiting": "Connected, waiting for live status. Switch the Mini once with the Ziggo remote and wait until Homey follows. Power waits until a live initial status is known.",
+    "waiting": "Waiting for your Ziggo Next's status. Turn the box on or off using the original Ziggo remote. Once Homey receives the status, on/off control will work again. If the message remains, try again.",
     "disconnected": "Restoring the status connection. Power is waiting for a reliable live status.",
-    "pending": "Waiting up to 10 seconds for live status. No Power command has been sent. Switch the Mini once with the Ziggo remote.",
-    "expired": "No live initial status arrived; this request was cancelled without sending Power. Switch the Mini with the Ziggo remote, wait for Homey to follow, then try again.",
+    "pending": "Homey is waiting up to 10 seconds for your Ziggo Next's status. Nothing has been sent yet.",
+    "expired": "Homey did not receive your Ziggo Next's status in time. Nothing was sent. Turn your Ziggo Next on or off using the original Ziggo remote, then try again.",
     "uncertain": "The previous Power result is uncertain. Wait for a live status update before sending another command.",
     "commandFailed": "The Power command was not confirmed. Check the status connection and wait for a live status update."
   },
@@ -36,7 +36,7 @@
     "diagRetention": "Routine sign-in checks are summarized per ten minutes, with UTC start/end times and counts. Unexpected errors and Power events remain separate. The newest 250 entries are retained; a busy log can still cover less than a full night.",
     "title": "Ziggo Next diagnostics",
     "intro": "Inspect the connection and recent events. Review diagnostic data before sharing it.",
-    "statusHelp": "After starting or reconnecting, Connected does not yet mean live power status is known. If the device warns that it is waiting for live status, switch the Mini once with the Ziggo remote and wait until Homey follows. A saved status alone never authorizes a Power command.",
+    "statusHelp": "After a restart or reconnection, Homey may not yet know your Ziggo Next's on/off status. If the device shows a message, turn your Ziggo Next on or off using the original Ziggo remote. Until Homey receives the status, it does not send on/off commands.",
     "refresh": "Refresh diagnostics",
     "clear": "Clear diagnostics",
     "clearHelp": "Clear the ordinary diagnostic log. New events may appear afterward. MQTT history and sign-in data are kept.",
@@ -62,11 +62,11 @@
   },
   "pair": {
     "title": "Connect Ziggo Next Mini",
-    "intro": "Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. Exactly one assigned Mediabox is supported. After connecting, switch the Mini once with the Ziggo remote and wait for Homey to receive live status.",
+    "intro": "Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. Exactly one assigned Mediabox is supported. After connecting, turn your Ziggo Next on or off using the original Ziggo remote so Homey receives its status.",
     "button": "Connect my Ziggo Next Mini",
     "busy": "Signing in and finding your Mediabox…",
     "found": "Step 3/4: Mediabox found. Adding it to Homey… Do not click again.",
-    "done": "Mediabox added. Wait for live status before using Power.",
+    "done": "Ziggo Next added. Turn it on or off using the original Ziggo remote so Homey receives its status.",
     "failed": "Sign-in or Mediabox verification failed. Check your credentials and connection, and make sure exactly one Mediabox is assigned to the account.",
     "addFailed": "Adding the Mediabox could not be confirmed. Close this screen and check your Homey devices before trying to add it again.",
     "finish": "Finish",
@@ -87,10 +87,10 @@
   },
   "repair": {
     "title": "Repair Ziggo Next Mini",
-    "intro": "Sign in again to restore this Mediabox session. Your password is not stored. The discovered Mediabox must match the existing device. After repair, wait for live status; use the Ziggo remote once if necessary.",
+    "intro": "Sign in again to restore this Mediabox session. Your password is not stored. The discovered Mediabox must match the existing device. Afterwards, turn your Ziggo Next on or off using the original Ziggo remote if needed.",
     "button": "Restore Ziggo connection",
     "busy": "Signing in and restoring the connection…",
-    "done": "Connection restored. Wait for live status before using Power.",
+    "done": "Connection restored. Turn your Ziggo Next on or off using the original Ziggo remote if needed.",
     "failed": "Restoring the connection could not be confirmed. Check your credentials and connection, and use the account of the existing Mediabox.",
     "finish": "Finish",
     "finishFailed": "The connection was restored, but this screen could not close. Choose Finish to retry closing it; sign-in and restoration will not be repeated."
