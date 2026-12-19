@@ -12,11 +12,23 @@ const UNKNOWN = {
 
 function page(status, locale = 'nl') {
   const elements = {}, calls = [], posts = [], dialogs = [], urls = [];
-  const el = id => (elements[id] ||= { value: '', checked: false, hidden: false, textContent: '', focus() {}, select() {},
-    disabled: new RegExp(`id="${id}"[^>]*\\sdisabled`).test(html) });
+  // Like a browser: the disabled property is reflected as an attribute with an EMPTY value.
+  const el = id => {
+    if (elements[id]) return elements[id];
+    const tag = html.match(new RegExp(`<[^>]*\\sid="${id}"[^>]*>`))?.[0] || '';
+    const classes = new Set((tag.match(/\sclass="([^"]*)"/)?.[1] || '').split(/\s+/).filter(Boolean));
+    let attribute = /\sdisabled(?=[\s>=])/.test(tag) ? tag.match(/\sdisabled="([^"]*)"/)?.[1] ?? '' : null;
+    return elements[id] = { value: '', checked: false, hidden: false, textContent: '', focus() {}, select() {},
+      get disabled() { return attribute !== null; }, set disabled(on) { attribute = on ? '' : null; },
+      classList: { toggle: (name, on) => { if (on) classes.add(name); else classes.delete(name); } },
+      // Homey's own style sheet (_homey-button.css) greys out a button only for these two selectors.
+      get grey() { return attribute === 'disabled' || classes.has('is-disabled'); } };
+  };
   const p = { status, error: null, el, calls, posts, dialogs, urls };
   const Homey = { __: key => key.split('.').reduce((v, k) => v?.[k], locales[locale]), get: (_, cb) => cb(null, []), alert() {}, ready() {},
-    openURL: url => urls.push(url), confirm: (message, cb) => dialogs.push({ message, cb }),
+    openURL: url => urls.push(url),
+    // As in the homey.js that Homey serves: text, ICON, callback. The documentation leaves out the icon.
+    confirm: (message, icon, cb) => dialogs.push({ message, icon, cb: (...answer) => { if (typeof cb === 'function') cb(...answer); } }),
     api: (method, url, body, cb) => { calls.push(method + ' ' + url); if (method === 'GET') cb(p.error, p.error ? undefined : p.status); else posts.push({ body: JSON.parse(JSON.stringify(body)), cb }); } };
   const box = { document: { getElementById: el }, navigator: {} };
   vm.runInNewContext(html.match(/<script>\s*([\s\S]*?)<\/script>/)[1], box); box.onHomeyReady(Homey);
@@ -25,6 +37,11 @@ function page(status, locale = 'nl') {
   p.tick = (value = true) => { el('recovery-consent').checked = value; el('recovery-consent').onchange(); };
   p.click = id => el(id).onclick();
   p.locked = () => el('recovery-run').disabled === true;
+  // What the user sees and can do: the property and the visible state must always agree.
+  p.state = () => {
+    for (const id of ['recovery-run', 'recovery-check']) assert.equal(el(id).grey, el(id).disabled, id + ' looks like it behaves');
+    return { consent: !el('recovery-consent').disabled, run: !el('recovery-run').disabled };
+  };
   return p;
 }
 const available = { state: 'available', reason: null, at: null };
@@ -123,4 +140,49 @@ test('the community link opens the topic; page has a label, live region and no f
   const section = html.slice(html.indexOf('<details id="recovery">'), html.indexOf('<script>', html.indexOf('<details id="recovery">')));
   assert.match(section, /<label class="recovery-consent"><input id="recovery-consent" type="checkbox"/); assert.match(section, /role="status" aria-live="polite"/);
   assert.doesNotMatch(section, /style=|#[0-9a-f]{3,6}\b/i);
+});
+
+// The four situations, in what the user can do as well as in how the button looks.
+const OFF = { consent: false, run: false };
+function cannotStart(p) {
+  assert.deepEqual(p.state(), OFF);
+  // Other ways in: a direct call of the handlers, and controls unlocked with browser tools.
+  p.click('recovery-run'); p.tick(); p.click('recovery-run');
+  for (const id of ['recovery-consent', 'recovery-run']) { p.el(id).disabled = false; p.el(id).classList.toggle('is-disabled', false); }
+  p.el('recovery-consent').checked = true; p.click('recovery-run');
+  assert.deepEqual(p.state(), OFF); assert.equal(p.el('recovery-consent').checked, false);
+  assert.deepEqual(p.dialogs, []); assert.equal(p.posts.length, 0);
+}
+
+test('situation 1, status unknown: checkbox and button are off and look off, also before the first check', () => {
+  assert.deepEqual(page(available).state(), OFF, 'before the section is opened');
+  for (const reason of ['status_unknown', 'not_connected', 'power_busy']) cannotStart(page(notReady(reason)).open());
+  for (const status of [null, { state: 'unavailable', reason: 'error' }, { state: 'new' }]) cannotStart(page(status).open());
+});
+
+test('situation 2, box on: checkbox and button are off and look off', () => cannotStart(page(notReady('box_on')).open()));
+
+test('situation 3, live off status: checkbox first, then the button; both follow a later status', () => {
+  const p = page(available).open();
+  assert.deepEqual(p.state(), { consent: true, run: false });
+  p.tick(); assert.deepEqual(p.state(), { consent: true, run: true });
+  p.tick(false); assert.deepEqual(p.state(), { consent: true, run: false });
+  p.tick(); p.click('recovery-run'); assert.deepEqual(p.state(), OFF, 'while the dialog is open');
+  p.dialogs[0].cb(null, false); assert.deepEqual(p.state(), { consent: true, run: false }, 'after Cancel');
+  for (const reason of ['status_unknown', 'box_on']) {
+    p.status = available; p.click('recovery-check'); p.tick(); assert.equal(p.state().run, true);
+    p.status = notReady(reason); p.click('recovery-check'); assert.deepEqual(p.state(), OFF);
+  }
+  assert.equal(p.posts.length, 0);
+});
+
+test('situation 4, already done or uncertain: checkbox and button are off, look off and are hidden', () => {
+  for (const state of ['confirmed', 'uncertain', 'blocked', 'running']) {
+    const p = page({ state, reason: null, at: null }).open(); cannotStart(p);
+    assert.equal(p.el('recovery-controls').hidden, state !== 'running');
+  }
+});
+
+test('the checkbox shows that it is disabled; Homey has no style for that', () => {
+  assert.match(html, /#recovery-consent:disabled,#recovery-consent:disabled\+span\{opacity:\.5;cursor:not-allowed\}/);
 });
