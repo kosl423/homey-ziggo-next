@@ -1,4 +1,12 @@
 {
+  "0.0.39": {
+    "en": "Improved MQTT communication: remote control commands are no longer retained by the Ziggo server. The temporary experimental recovery button has been removed.",
+    "nl": "Verbeterde MQTT-communicatie: afstandsbedieningscommando's worden niet langer bewaard door de Ziggo-server. De tijdelijke experimentele herstelknop is verwijderd."
+  },
+  "0.0.38": {
+    "en": "Added an experimental, manually started recovery option for investigating unexpected power switching. Use it only when the developer explicitly asks you to.",
+    "nl": "Experimentele, handmatig te starten herstelmogelijkheid toegevoegd voor het onderzoeken van onverwachte Power-wisselingen. Gebruik deze uitsluitend op verzoek van de ontwikkelaar."
+  },
   "0.0.35": {
     "en": "Improved MQTT communication: remote control commands are no longer retained by the MQTT server. This may prevent unexpected power toggling of the Ziggo Next.",
     "nl": "Verbeterde MQTT-communicatie: afstandsbedieningscommando's worden niet langer bewaard door de MQTT-server. Dit kan onverwacht in- of uitschakelen van de Ziggo Next voorkomen."
