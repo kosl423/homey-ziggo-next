@@ -483,6 +483,10 @@ test('Repair handler preserves device identity checks and commits the new sessio
   }
 });
 
+// Git checks text out with LF (.gitattributes); older local sources have mixed line
+// endings. Hash the LF form, so that both give the same result.
+const withLf = text => text.replace(/\r\n/g, '\n');
+
 test('protected behavior retains its hashes except documented UI wrappers and image metadata', () => {
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, 'protected-v0.0.23.json'), 'utf8').replace(/^\uFEFF/, ''));
   for (const [file, expected] of Object.entries(fixture.files)) {
@@ -518,7 +522,7 @@ test('protected behavior retains its hashes except documented UI wrappers and im
         '"pair": ' + JSON.stringify(previousPair, null, 2).replaceAll('\n', '\n  '));
       bytes = Buffer.from(restored);
     }
-    const actual = createHash('sha256').update(bytes).digest('hex').toUpperCase();
+    const actual = createHash('sha256').update(withLf(bytes.toString('latin1')), 'latin1').digest('hex').toUpperCase();
     assert.equal(actual, expected, file);
   }
   for (const [name, section] of Object.entries(fixture.segments)) {
@@ -561,7 +565,7 @@ test('protected behavior retains its hashes except documented UI wrappers and im
     }
     // Preserve the original reference fixture. No other change in these sections
     // is permitted; behavioral tests separately exercise the translated routes.
-    const hash = createHash('sha256').update(protectedText).digest('hex').toUpperCase();
+    const hash = createHash('sha256').update(withLf(protectedText)).digest('hex').toUpperCase();
     assert.equal(hash, section.sha256, name);
   }
 });

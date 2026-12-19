@@ -29,19 +29,19 @@
       "file": "drivers/ziggo_next/device.js",
       "start": "    this.power = new PowerController({",
       "end": "    for (const capability",
-      "sha256": "4FC3FBE7BC672D6BA4911DDFF91D794C7C89FA769276CA7C1ED7AA3D8EA5809F"
+      "sha256": "A6380BA1CB13A275848B2217A564DE048D6AF67781922305365E6C415B519114"
     },
     "powerAndKeyListeners": {
       "file": "drivers/ziggo_next/device.js",
       "start": "    // Native Homey power state.",
       "end": "    // Keep Homey",
-      "sha256": "988CA734E5B5BDA634079DEDA6820BDD74E41D9E48F1E1F3D5A98EF635088E26"
+      "sha256": "7254CDBDAF21B52954A704CEDEC2CAC97CEDB587C655A5F554F78AF1A1FDEA4D"
     },
     "retainedStatusProcessing": {
       "file": "drivers/ziggo_next/device.js",
       "start": "      onStatus: (message, metadata) => {",
       "end": "      onReconnect:",
-      "sha256": "88C4EB00B70B381440406C5F0F89BC7B40109594163430F5C4050A20743DF1C8"
+      "sha256": "95AABB2C33E6144C8A759A17E18F12A9F3F1569E4DB46E903F4AE208CD560663"
     },
     "powerTransport": {
       "file": "lib/ziggo.js",
@@ -59,7 +59,7 @@
       "file": "drivers/ziggo_next/device.js",
       "start": "  async goToChannel(",
       "end": "module.exports =",
-      "sha256": "296EB06D0FCD2CEFFDEFC1747149463671378E8833476063AE287BE38A15ECD0"
+      "sha256": "90C53A01368E83BAB03745120612988E566B8E8DED62912AE3C2C053CE6CF6BC"
     }
   }
 }
