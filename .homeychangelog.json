@@ -1,4 +1,8 @@
 {
+  "0.0.40": {
+    "en": "Added Advanced recovery to the app settings. If your Ziggo Next turns on or off by itself, you can ask the Ziggo server once to remove an old key press stored by version 0.0.34 or earlier.",
+    "nl": "Geavanceerd herstel toegevoegd aan de app-instellingen. Gaat je Ziggo Next uit zichzelf aan of uit, dan kun je de Ziggo-server eenmalig vragen een oude toetsdruk te verwijderen die door versie 0.0.34 of ouder is bewaard."
+  },
   "0.0.39": {
     "en": "Improved MQTT communication: remote control commands are no longer retained by the Ziggo server. The temporary experimental recovery button has been removed.",
     "nl": "Verbeterde MQTT-communicatie: afstandsbedieningscommando's worden niet langer bewaard door de Ziggo-server. De tijdelijke experimentele herstelknop is verwijderd."

@@ -165,6 +165,6 @@ test('manifest, capabilities, Flow cards and dependencies are unchanged', () => 
   assert.ok(manifest.drivers[0].capabilities.includes('ziggo_channel_up'));
   assert.ok(!manifest.drivers[0].capabilities.some(c => c === 'channel_up' || c === 'channel_down'));
   assert.deepEqual(manifest.flow.actions.map(a => a.id), ['go_to_channel', 'return_to_live_tv']);
-  assert.deepEqual(pkg.dependencies, { mqtt: '^5.14.1', ws: '^8.18.3' });
+  assert.deepEqual(pkg.dependencies, { mqtt: '5.16.0', ws: '^8.18.3' });
   assert.deepEqual(pkg.devDependencies, { homey: '4.6.2' });
 });
