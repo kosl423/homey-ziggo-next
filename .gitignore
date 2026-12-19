@@ -1,2 +1,16 @@
 node_modules/
 .homeybuild/
+
+# Never publish credentials, local settings or diagnostics
+.env
+.env.*
+!.env.example
+env.json
+*.log
+*.tar.gz
+*.zip
+diagnostics/
+rapporten/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
