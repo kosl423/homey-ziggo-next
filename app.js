@@ -27,6 +27,29 @@ class ZiggoNextApp extends Homey.App {
     });
   }
 
+  // Manual recovery from the settings page. Only with exactly one paired device,
+  // so the target is unambiguous. All safety checks are made by the device.
+  recoveryDevice() {
+    const devices = this.homey.drivers.getDriver('ziggo_next').getDevices();
+    if (devices.length !== 1) return { error: devices.length ? 'multiple_devices' : 'no_device' };
+    return { device: devices[0] };
+  }
+
+  getRecoveryStatus() {
+    const { device, error } = this.recoveryDevice();
+    if (error) return { state: 'unavailable', reason: error, at: null };
+    const status = device.getRecoveryStatus();
+    return { state: status.state, reason: status.reason ?? null, at: status.at ?? null };
+  }
+
+  async runRecovery({ confirmed } = {}) {
+    if (confirmed !== true) return { outcome: 'not_executed', reason: 'not_confirmed' };
+    const { device, error } = this.recoveryDevice();
+    if (error) return { outcome: 'not_executed', reason: error };
+    const result = await device.runRecovery({ confirmed });
+    return { outcome: result.outcome, reason: result.reason };
+  }
+
   recordMqttEvent(device, event, fields) {
     if (!this.mqttHistory) this.mqttHistory = new MqttHistory(this.homey.settings);
     this.mqttHistory.record(device, event, fields);

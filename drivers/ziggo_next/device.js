@@ -147,6 +147,85 @@ class ZiggoNextDevice extends Homey.Device {
     return work;
   }
 
+  // ---- Manual recovery (settings page, "Advanced recovery") -------------------
+  // Asks the broker once to remove a key press that v0.0.34 or earlier had it
+  // retain. Only ever started by the user. Reads the Power controller, never
+  // changes it, and never sends a Power command.
+
+  // Why recovery cannot run now, or null. Off must be proven by a live status on
+  // the current connection: the controller keeps retained, duplicate and old
+  // messages out of `observed` and clears it when the connection is lost. The
+  // Homey onoff value and actualPowerState are deliberately not used.
+  recoveryRefusal() {
+    const { power, statusClient } = this;
+    if (this.deleted) return 'stopped';
+    if (!statusClient || statusClient.connected !== true || !this.authConnectionReady
+      || !power || power.closed || !power.connected) return 'not_connected';
+    if (!power.fresh() || typeof power.observed?.value !== 'boolean') return 'status_unknown';
+    if (power.tx || power.desired !== null) return 'power_busy';
+    if (power.observed.value !== false) return 'box_on';
+    return null;
+  }
+
+  // Persistent one-off lock, same key and meaning as in v0.0.38. 'pending' is
+  // written BEFORE anything is sent, so a 'pending' that survives a crash means
+  // "possibly sent". Every stored value other than null blocks; nothing expires.
+  getRecoveryStatus() {
+    if (this.recoveryPromise) return { state: 'running' };
+    let record;
+    try { record = this.getStoreValue('retainedCleanup'); } catch (_) { return { state: 'blocked', reason: 'state_unavailable' }; }
+    if (record !== null && record !== undefined) {
+      const at = typeof record.at === 'string' ? record.at : null;
+      if (record.state === 'confirmed') return { state: 'confirmed', at };
+      if (record.state === 'uncertain') return { state: 'uncertain', at };
+      if (record.state === 'pending') return { state: 'uncertain', at, reason: 'interrupted' };
+      return { state: 'blocked', reason: 'state_unrecognised' };
+    }
+    const reason = this.recoveryRefusal();
+    return reason ? { state: 'not_ready', reason } : { state: 'available' };
+  }
+
+  // Publishes at most one zero-byte retained message on this device's command
+  // topic over the existing status connection. Never retried, never repeated.
+  async runRecovery({ confirmed } = {}) {
+    const refuse = reason => ({ outcome: 'not_executed', reason });
+    if (confirmed !== true) return refuse('not_confirmed');
+    if (this.recoveryPromise) return refuse('busy');
+    // First check: stored lock, connection, Power transaction and live off status.
+    const status = this.getRecoveryStatus();
+    if (status.state === 'confirmed') return refuse('already_done');
+    if (status.state === 'not_ready') return refuse(status.reason);
+    if (status.state !== 'available') return refuse('blocked');
+    const work = this.executeRecovery(refuse)
+      .catch(() => ({ outcome: 'uncertain', reason: 'error' }))
+      .finally(() => { this.recoveryPromise = null; });
+    this.recoveryPromise = work;
+    return work;
+  }
+
+  async executeRecovery(refuse) {
+    let householdId;
+    try { householdId = this.getStoredSession()?.householdId; } catch (_) { householdId = null; }
+    const deviceId = this.getData()?.id;
+    if (typeof householdId !== 'string' || !householdId || typeof deviceId !== 'string' || !deviceId) return refuse('invalid_topic');
+    // Loaded only when started manually, so normal startup is unchanged.
+    const { clearRetainedCommand } = require('../../lib/retained-cleanup');
+    // Journal first: without a stored 'pending' nothing is sent.
+    try { await this.setStoreValue('retainedCleanup', { state: 'pending', at: new Date().toISOString() }); }
+    catch (_) { return refuse('state_write_failed'); }
+    this.diag('RECOVERY begin');
+    // Second check, immediately before publishing: no await in between.
+    const refusal = this.recoveryRefusal();
+    const result = refusal ? refuse(refusal)
+      : await clearRetainedCommand(this.statusClient, `${householdId}/${deviceId}`);
+    this.diag(`RECOVERY result ${JSON.stringify({ outcome: result.outcome, reason: result.reason, withdrawn: result.withdrawn ?? null })}`);
+    // Nothing was sent: release the lock. If that write fails, 'pending' stays and blocks.
+    const record = result.outcome === 'not_executed' ? null
+      : { state: result.outcome === 'confirmed' ? 'confirmed' : 'uncertain', at: new Date().toISOString(), reason: result.reason };
+    try { await this.setStoreValue('retainedCleanup', record); }
+    catch (_) { this.diag('RECOVERY state.write.failed'); }
+    return result;
+  }
 
   diag(message) {
     this.log(message);

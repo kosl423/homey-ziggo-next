@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="/homey.js" data-origin="settings"></script>
-<style>textarea{width:100%;box-sizing:border-box;padding:10px;font-family:monospace;resize:vertical}p{line-height:1.5}</style></head><body>
+<style>textarea{width:100%;box-sizing:border-box;padding:10px;font-family:monospace;resize:vertical}p,li{line-height:1.5}#recovery{margin:32px 0}#recovery>summary{cursor:pointer;padding:12px 0;font-size:1.4em}#recovery h3{font-size:1em;margin:20px 0 4px}#recovery h3+p,#recovery h3+ul{margin-top:4px}#recovery-status{white-space:pre-line;padding:12px;border:1px solid currentColor;border-radius:8px}.recovery-consent{display:flex;gap:12px;align-items:flex-start;margin:20px 0;line-height:1.5}.recovery-consent input{flex:none;width:20px;height:20px;margin:2px 0 0}</style></head><body>
 <header class="homey-header"><h1 data-i18n="settings.title" class="homey-title">Ziggo Next diagnostics</h1><p data-i18n="settings.intro" class="homey-subtitle">Inspect the connection and recent events. Review diagnostic data before sharing it.</p></header>
 <p data-i18n="settings.statusHelp" >After a restart or reconnection, Homey may not yet know your Ziggo Next's on/off status. If the device shows a message, turn your Ziggo Next on or off using the original Ziggo remote. Until Homey receives the status, it does not send on/off commands.</p>
 <h2 id="diagnostic-heading" data-i18n="settings.logTitle">Diagnostic log</h2>
@@ -14,7 +14,31 @@
 <button id="mqtt-refresh" data-i18n="settings.mqttRefresh" class="homey-button-secondary-full">Refresh MQTT history</button>
 <textarea id="mqtt-result" readonly aria-labelledby="mqtt-heading" style="height:30vh"></textarea>
 <button id="mqtt-copy" data-i18n="settings.mqttCopy" class="homey-button-secondary-full">Copy MQTT history (JSON)</button>
-<p data-i18n="settings.privacy" >History refresh and copy only read data. Clear diagnostics does not clear MQTT history. There is no MQTT reset button. Removing the app removes its settings. A crash or storage error can lose recent events. MQTT history contains no tokens, cookies, device IDs, topics, raw error text or payloads.</p>
+<p data-i18n="settings.privacy" >History refresh and copy only read data. Clear diagnostics does not clear MQTT history. MQTT history has no reset button. Removing the app removes its settings. A crash or storage error can lose recent events. MQTT history contains no tokens, cookies, device IDs, topics, raw error text or payloads.</p>
+<details id="recovery">
+<summary><strong data-i18n="recovery.title">Advanced recovery</strong></summary>
+<h3 data-i18n="recovery.whenTitle">When should you use this?</h3>
+<p data-i18n="recovery.when">Only use this if your Ziggo Next turns on or off or changes channel by itself, especially just after leaving standby. First check whether a Homey Flow, the remote control or your TV is the cause.</p>
+<h3 data-i18n="recovery.whatTitle">What is going on?</h3>
+<p data-i18n="recovery.what">Older versions of this app (up to and including 0.0.34) had the Ziggo server store the last key press. In MQTT, the technology Homey and Ziggo use to exchange messages, this is called a retained message. Your Ziggo Next may carry out that old key press later.</p>
+<h3 data-i18n="recovery.doesTitle">What does recovery do?</h3>
+<p data-i18n="recovery.does">Homey asks the Ziggo server to remove a stored key press for this Ziggo Next. You can only do this once. The function is then blocked, even if the outcome is uncertain.</p>
+<h3 data-i18n="recovery.notTitle">What does recovery not do?</h3>
+<ul><li data-i18n="recovery.not1">It does not show whether anything was stored or removed. This cannot be checked directly.</li><li data-i18n="recovery.not2">It does not change your Flows, device settings or Ziggo account.</li><li data-i18n="recovery.not3">It does not help if something else is the cause.</li></ul>
+<h3 data-i18n="recovery.beforeTitle">Before you start</h3>
+<ul><li data-i18n="recovery.before1">Your Ziggo Next must be in standby and Homey must be certain of that. This is how recovery was tested, and you will quickly notice any unexpected response.</li><li data-i18n="recovery.before2">Does the set-top box turn off by itself after you turn it on? Then it is already in standby and you do not need to turn it off again.</li><li data-i18n="recovery.before3">Do you use this app on more than one Homey? Update them all first. An old version can bring the problem back.</li></ul>
+<h3 data-i18n="recovery.risksTitle">Possible risks</h3>
+<p data-i18n="recovery.risks">In our tests on a Ziggo Next and a Next Mini, the box stayed in standby and worked normally afterwards. An unexpected response cannot be ruled out completely.</p>
+<h3 data-i18n="recovery.statusTitle">Status</h3>
+<p id="recovery-status" role="status" aria-live="polite"></p>
+<div id="recovery-controls">
+<button id="recovery-check" class="homey-button-secondary-full" data-i18n="recovery.check">Check status again</button>
+<label class="recovery-consent"><input id="recovery-consent" type="checkbox" disabled><span data-i18n="recovery.consent">I have read the explanation and understand that I can only run this once.</span></label>
+<button id="recovery-run" class="homey-button-primary-full" disabled data-i18n="recovery.run">Run recovery</button>
+</div>
+<p data-i18n="recovery.help">Does the problem continue? Note the time, copy the diagnostic log and ask for help in the Homey Community topic. Never share your password.</p>
+<button id="recovery-topic" class="homey-button-secondary-full" data-i18n="recovery.topic">Open the Homey Community topic</button>
+</details>
 <script>
 function onHomeyReady(Homey) {
   const tr = key => Homey.__(key);
@@ -49,6 +73,76 @@ function onHomeyReady(Homey) {
       else load();
     });
   };
+  // ---- Advanced recovery ----
+  // The page only shows the state and asks for consent. The app decides whether
+  // recovery may run and checks everything again. No call is made until the
+  // section is opened. Showing a message never sends a command to the box.
+  const recovery = document.getElementById('recovery');
+  const recoveryStatus = document.getElementById('recovery-status');
+  const recoveryControls = document.getElementById('recovery-controls');
+  const recoveryCheck = document.getElementById('recovery-check');
+  const recoveryConsent = document.getElementById('recovery-consent');
+  const recoveryRun = document.getElementById('recovery-run');
+  let recoveryReady = false, recoveryBusy = false;
+  const updateRecovery = () => {
+    recoveryCheck.disabled = recoveryBusy;
+    recoveryConsent.disabled = recoveryBusy || !recoveryReady;
+    if (!recoveryReady) recoveryConsent.checked = false;
+    recoveryRun.disabled = recoveryBusy || !recoveryReady || recoveryConsent.checked !== true;
+  };
+  const recoveryMessage = status => {
+    switch (status?.state) {
+      case 'available': return tr('recovery.available');
+      case 'running': return tr('recovery.running');
+      case 'confirmed': return tr('recovery.confirmed').replace('{date}', status.at ? new Date(status.at).toLocaleString() : '—');
+      case 'uncertain': return tr('recovery.uncertain');
+      case 'blocked': return tr('recovery.blocked');
+      case 'unavailable': return status.reason === 'error' ? tr('recovery.statusFailed') : tr('recovery.unavailable');
+      case 'not_ready':
+        if (status.reason === 'box_on') return tr('recovery.boxOn');
+        if (status.reason === 'power_busy') return tr('recovery.powerBusy');
+        // Without a connection there is no current status either.
+        return (status.reason === 'status_unknown' ? '' : tr('recovery.notConnected') + '\n\n') + tr('recovery.statusUnknown');
+      default: return tr('recovery.statusFailed');
+    }
+  };
+  const loadRecovery = (notExecuted = false) => {
+    recoveryBusy = true; recoveryReady = false; updateRecovery();
+    recoveryStatus.textContent = tr('recovery.checking');
+    Homey.api('GET', '/recovery', null, (error, result) => {
+      const status = error ? null : result, state = status?.state;
+      const finished = ['confirmed', 'uncertain', 'blocked'].includes(state);
+      recoveryBusy = false; recoveryReady = state === 'available';
+      recoveryControls.hidden = finished;
+      const open = state === 'available' || state === 'not_ready';
+      recoveryStatus.textContent = (notExecuted && open ? tr('recovery.notExecuted') + '\n\n' : '') + recoveryMessage(status);
+      updateRecovery();
+    });
+  };
+  let recoveryOpened = false;
+  recovery.ontoggle = () => {
+    if (!recovery.open || recoveryOpened) return;
+    recoveryOpened = true; loadRecovery();
+  };
+  recoveryCheck.onclick = () => { if (!recoveryBusy) loadRecovery(); };
+  recoveryConsent.onchange = updateRecovery;
+  recoveryRun.onclick = () => {
+    updateRecovery();
+    if (recoveryRun.disabled) return;
+    recoveryBusy = true; updateRecovery(); // also blocks a second click while the dialog is open
+    Homey.confirm(tr('recovery.confirm'), (error, confirmed) => {
+      if (!recoveryBusy || !recoveryReady) return; // a dialog answers only once
+      if (error || confirmed !== true) { recoveryBusy = false; recoveryConsent.checked = false; updateRecovery(); return; }
+      recoveryReady = false; updateRecovery();
+      recoveryStatus.textContent = tr('recovery.running');
+      Homey.api('POST', '/recovery', { confirmed: true }, (postError, result) => {
+        // The stored state decides what is shown and whether a new attempt is possible.
+        loadRecovery(!postError && result?.outcome === 'not_executed');
+        load();
+      });
+    });
+  };
+  document.getElementById('recovery-topic').onclick = () => Homey.openURL('https://community.homey.app/t/160299');
   load(); loadMqtt(); Homey.ready();
 }
 </script></body></html>

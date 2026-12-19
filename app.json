@@ -22,6 +22,16 @@
     "name": "Koos Slachter"
   },
   "api": {
+    "recoveryStatus": {
+      "method": "GET",
+      "path": "/recovery",
+      "public": false
+    },
+    "runRecovery": {
+      "method": "POST",
+      "path": "/recovery",
+      "public": false
+    },
     "clearDiagnostics": {
       "method": "POST",
       "path": "/diagnostics/clear",
