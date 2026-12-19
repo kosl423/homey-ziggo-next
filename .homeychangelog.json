@@ -1,4 +1,8 @@
 {
+  "0.0.35": {
+    "en": "Improved MQTT communication: remote control commands are no longer retained by the MQTT server. This may prevent unexpected power toggling of the Ziggo Next.",
+    "nl": "Verbeterde MQTT-communicatie: afstandsbedieningscommando's worden niet langer bewaard door de MQTT-server. Dit kan onverwacht in- of uitschakelen van de Ziggo Next voorkomen."
+  },
   "0.0.34": {
     "en": "Clearer instructions when starting the app. Improved version reporting in diagnostics.",
     "nl": "Duidelijkere instructies bij het opstarten. Verbeterde versievermelding in de diagnostiek."

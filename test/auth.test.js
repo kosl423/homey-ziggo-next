@@ -534,6 +534,22 @@ test('protected behavior retains its hashes except documented UI wrappers and im
         protectedText = protectedText.replace(localized, 'await this.sendKey(' + key + ');');
       }
     }
+    if (name === 'powerTransport') {
+      // Reviewed v0.0.35 exception: key presses are no longer retained. Restore
+      // only that flag and its comment; the rest of sendKey must stay byte-exact.
+      const reviewed = [
+        ['      // Key presses are one-off commands: never retained, so the broker cannot\n'
+          + '      // replay an old key (such as Power) when the box subscribes again.\n',
+        '      // retain remains unchanged until Ziggo compatibility is established.\n'],
+        ['{ qos: 2, retain: false }', '{ qos: 2, retain: true }'],
+      ];
+      protectedText = protectedText.replace(/\r\n/g, '\n');
+      for (const [current, original] of reviewed) {
+        assert.equal(protectedText.split(current).length, 2, name + ': exactly one reviewed retain change');
+        protectedText = protectedText.replace(current, original);
+      }
+      if (text.includes('\r\n')) protectedText = protectedText.replace(/\n/g, '\r\n');
+    }
     const uiWrappers = {
       powerAndKeyListeners: ['await this.runPowerRequest(() => this.power.request(value));', 'await this.power.request(value);'],
       channelFlowsAndKeyRouting: ["if (w3cKey === 'Power') return this.runPowerRequest(() => this.power.toggle());", "if (w3cKey === 'Power') return this.power.toggle();"],

@@ -30,11 +30,11 @@ function transport({ delaySubscribe = false } = {}) {
   return {api:sandbox.module.exports,clients,published,timeout:()=>timer(),config:{mqttBroker:{URL:'wss://fake.invalid'}},session:{householdId:'test-household'}};
 }
 
-test('transport retains existing wire contract, no retries or real network',async()=>{
+test('transport keeps wire contract (qos 2, not retained), no retries or real network',async()=>{
   const h=transport();let started=0;
   const p=h.api.sendKey(h.config,h.session,'box','mock-token','Power',{onPublish:()=>{started++;return true;}});
   h.clients[0].emit('connect');assert.equal(started,1);assert.equal(h.published.length,1);
-  const entry=h.published[0];assert.equal(entry.opts.retain,true);assert.equal(entry.opts.qos,2);
+  const entry=h.published[0];assert.equal(entry.opts.retain,false);assert.equal(entry.opts.qos,2);
   assert.equal(entry.payload.status.w3cKey,'Power');assert.equal(entry.payload.type,'CPE.KeyEvent');
   entry.cb(null);await p;assert.equal(h.clients[0].ended,true);
 });
