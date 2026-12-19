@@ -1,6 +1,6 @@
 {
   "name": "homey-ziggo-next",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "private": true,
   "main": "app.js",
   "scripts": {

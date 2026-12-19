@@ -1,6 +1,6 @@
 {
   "id": "nl.koos.ziggonextpoc",
-  "version": "0.0.30",
+  "version": "0.0.31",
   "compatibility": ">=10.0.0",
   "sdk": 3,
   "runtime": "nodejs",
@@ -33,9 +33,9 @@
   },
   "source": "https://github.com/kosl423/homey-ziggo-next",
   "images": {
-    "small": "/assets/images/small.png",
-    "large": "/assets/images/large.png",
-    "xlarge": "/assets/images/xlarge.png"
+    "small": "/assets/images/small.jpg",
+    "large": "/assets/images/large.jpg",
+    "xlarge": "/assets/images/xlarge.jpg"
   },
   "support": "https://community.homey.app/t/app-pro-ziggo-next-next-mini-community-integratie-voor-homey/160299",
   "homepage": "https://github.com/kosl423/homey-ziggo-next",
