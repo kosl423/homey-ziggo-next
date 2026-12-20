@@ -7,3 +7,6 @@ STATUSINITIALISATIE-*.txt
 
 # Keep preparation and historical reports out of the runtime archive.
 SECURITY-REVIEW.md
+
+# Keep development instructions out of the runtime archive.
+CLAUDE.md
