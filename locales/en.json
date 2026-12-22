@@ -19,8 +19,8 @@
     "disconnected": "Restoring the status connection. Power is waiting for a reliable live status.",
     "pending": "Homey is waiting up to 10 seconds for your Ziggo Next's status. Nothing has been sent yet.",
     "expired": "Homey did not receive your Ziggo Next's status in time. Nothing was sent. Turn your Ziggo Next on or off using the original Ziggo remote, then try again.",
-    "uncertain": "The previous Power result is uncertain. Wait for a live status update before sending another command.",
-    "commandFailed": "The Power command was not confirmed. Check the status connection and wait for a live status update."
+    "uncertain": "The on/off command was not confirmed. Use the Ziggo remote to put the box in the desired state; on/off control then works again. Does turning on fail often? Then select Fast start on the box.",
+    "commandFailed": "The on/off command was not confirmed. Use the Ziggo remote to put the box in the desired state; on/off control then works again. Does turning on fail often? Then select Fast start on the box."
   },
   "errors": {
     "noDevice": "Select a Ziggo device.",
@@ -81,7 +81,7 @@
     "loginFailed": "Step 1: Ziggo sign-in could not be completed. Check your connection or try again later.",
     "discoveryFailed": "Step 2: Sign-in succeeded, but the Mediabox list could not be retrieved. Check your connection and try again later.",
     "noDevice": "Step 2: Sign-in succeeded, but no assigned Mediabox was found on this Ziggo account.",
-    "multipleDevices": "Step 2: More than one Mediabox was found. This version supports exactly one assigned box; nothing was added.",
+    "multipleDevices": "Step 2: Your Ziggo account has more than one Mediabox. This is not supported yet; nothing was added. Turning off or disconnecting a box does not help.",
     "invalidDevice": "Step 2: The detected Mediabox has no valid identifier. Nothing was added. Report this message without sharing account details.",
     "busyError": "A pairing request is already in progress. Wait for its result."
   },

@@ -28,7 +28,8 @@ Bedien je Ziggo Mediabox Next of Next Mini vanuit Homey Pro. Installeer de app v
 |---|---|
 | Mediabox Next Mini | Primary tested model |
 | Mediabox Next | Based on reports from community users; not tested by the developer. Control works for several users, but an incorrect on/off status has also been reported. |
-| Other models, or accounts with more than one Mediabox | Not validated |
+| Other models | Not validated |
+| Accounts with more than one Mediabox | Not supported yet; pairing is not possible |
 
 ## Installation
 
@@ -47,10 +48,11 @@ Testers can install the version that is currently being tested from the [Test pa
 
 ## Versions
 
-| Version | Status on 19 December 2026 | Source |
+| Version | Status on 22 December 2026 | Source |
 |---|---|---|
-| v0.0.31 | **Live** in the Homey App Store | branch `main`, tag `v0.0.31` |
-| v0.0.39 | **Test**, not certified | branch `develop`, tag `v0.0.39` |
+| v0.0.31 | Earlier Live version | tag `v0.0.31` |
+| v0.0.39 | **Live** in the Homey App Store since 21 December 2026 | branch `main`, tag `v0.0.39` |
+| v0.0.41 | In preparation, not published | not available yet |
 
 - **Live version:** certified by Athom and available to everyone. The `main` branch contains its source code.
 - **Test version:** available through the Test page for testers.
@@ -62,15 +64,19 @@ The [App Store page](https://homey.app/a/nl.koos.ziggonextpoc/) always shows the
 
 ### Retained remote-control commands
 
-Versions up to and including v0.0.34, including the current Live version v0.0.31, publish remote-control commands to the Ziggo server as *retained* MQTT messages. The server can keep the last command and deliver it again when the Mediabox reconnects. This may cause the Mediabox to turn on or off unexpectedly.
+Versions up to and including v0.0.34, including the earlier Live version v0.0.31, publish remote-control commands to the Ziggo server as *retained* MQTT messages. The server can keep the last command and deliver it again when the Mediabox reconnects. This may cause the Mediabox to turn on or off unexpectedly.
 
-From v0.0.35, and therefore also in test version v0.0.39, remote-control commands are no longer published as retained messages. This prevents the app from leaving new commands behind.
+From v0.0.35, and therefore also in the current Live version v0.0.39, remote-control commands are no longer published as retained messages. This prevents the app from leaving new commands behind.
 
 **Updating does not remove a command that was retained earlier.** If your Mediabox still turns on or off unexpectedly after updating, please report it in the [community topic](https://community.homey.app/t/160299). Mention your app version, Mediabox model and the time at which it happened.
 
 ### On/off status after a restart
 
 After an app restart, repair or lost connection, Homey first needs a current status from the Mediabox. Until then, on/off control from Homey is not available. Turn the Mediabox on or off with the original Ziggo remote and wait for Homey to follow.
+
+### Turning on from Eco mode
+
+Turning the Mediabox on from Homey may fail when it is in Eco mode. Setting the Mediabox to Fast start is recommended. This is based on measurements by one user with a Mediabox Next.
 
 ### Channel selection
 

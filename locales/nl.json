@@ -19,8 +19,8 @@
     "disconnected": "Statusverbinding wordt hersteld. Power wacht op een betrouwbare live status.",
     "pending": "Homey wacht maximaal 10 seconden op de status van je Ziggo Next. Er is nog niets verstuurd.",
     "expired": "Homey heeft de status van je Ziggo Next niet op tijd ontvangen. Er is niets verstuurd. Zet je Ziggo Next aan of uit met de originele Ziggo-afstandsbediening en probeer het daarna opnieuw.",
-    "uncertain": "De uitkomst van de vorige Power-opdracht is onzeker. Wacht op een live statusupdate voordat je opnieuw bedient.",
-    "commandFailed": "De Power-opdracht is niet bevestigd. Controleer de statusverbinding en wacht op een live statusupdate."
+    "uncertain": "De aan/uit-opdracht is niet bevestigd. Zet de mediabox met de Ziggo-afstandsbediening in de gewenste stand; daarna werkt de bediening weer. Lukt aanzetten vaker niet? Kies dan Snelle start op de mediabox.",
+    "commandFailed": "De aan/uit-opdracht is niet bevestigd. Zet de mediabox met de Ziggo-afstandsbediening in de gewenste stand; daarna werkt de bediening weer. Lukt aanzetten vaker niet? Kies dan Snelle start op de mediabox."
   },
   "errors": {
     "noDevice": "Selecteer een Ziggo-apparaat.",
@@ -81,7 +81,7 @@
     "loginFailed": "Stap 1: Aanmelden bij Ziggo kon niet worden afgerond. Controleer je verbinding of probeer later opnieuw.",
     "discoveryFailed": "Stap 2: Aanmelden is gelukt, maar de Mediabox-lijst kon niet worden opgehaald. Controleer je verbinding en probeer later opnieuw.",
     "noDevice": "Stap 2: Aanmelden is gelukt, maar op dit Ziggo-account is geen toegewezen Mediabox gevonden.",
-    "multipleDevices": "Stap 2: Er zijn meerdere Mediaboxen gevonden. Deze versie ondersteunt precies één toegewezen box; er is niets toegevoegd.",
+    "multipleDevices": "Stap 2: Er staan meerdere Mediaboxen op je Ziggo-account. Dat wordt nog niet ondersteund; er is niets toegevoegd. Een box uitzetten of loskoppelen helpt niet.",
     "invalidDevice": "Stap 2: De gevonden Mediabox heeft geen geldige identificatie. Er is niets toegevoegd. Meld deze tekst zonder accountgegevens te delen.",
     "busyError": "Er loopt al een koppelpoging. Wacht op het resultaat."
   },

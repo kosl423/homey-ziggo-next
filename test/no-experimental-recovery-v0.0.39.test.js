@@ -20,11 +20,11 @@ const sources = () => {
   return out;
 };
 
-test('version is 0.0.39 everywhere', () => {
-  for (const f of ['app.json', '.homeycompose/app.json', 'package.json']) assert.equal(JSON.parse(read(f)).version, '0.0.39', f);
+test('version is 0.0.41 everywhere', () => {
+  for (const f of ['app.json', '.homeycompose/app.json', 'package.json']) assert.equal(JSON.parse(read(f)).version, '0.0.41', f);
   const lock = JSON.parse(read('package-lock.json'));
-  assert.equal(lock.version, '0.0.39'); assert.equal(lock.packages[''].version, '0.0.39');
-  assert.equal(Object.keys(JSON.parse(read('.homeychangelog.json')))[0], '0.0.39');
+  assert.equal(lock.version, '0.0.41'); assert.equal(lock.packages[''].version, '0.0.41');
+  assert.equal(Object.keys(JSON.parse(read('.homeychangelog.json')))[0], '0.0.41');
 });
 
 test('no recovery code, route, word, dialog or texts remain in the app', () => {

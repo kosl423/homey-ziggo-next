@@ -1,4 +1,8 @@
 {
+  "0.0.41": {
+    "en": "Clearer app description and messages about multiple Mediaboxes, Eco mode and unconfirmed on/off commands.",
+    "nl": "Duidelijkere app-beschrijving en meldingen over meerdere Mediaboxen, de Eco-modus en niet-bevestigde aan/uit-opdrachten."
+  },
   "0.0.39": {
     "en": "Improved MQTT communication: remote control commands are no longer retained by the Ziggo server. The temporary experimental recovery button has been removed.",
     "nl": "Verbeterde MQTT-communicatie: afstandsbedieningscommando's worden niet langer bewaard door de Ziggo-server. De tijdelijke experimentele herstelknop is verwijderd."
