@@ -22,14 +22,14 @@ Bedien je Ziggo Mediabox Next of Next Mini vanuit Homey Pro. Installeer de app v
 ## Requirements and supported models
 
 - Homey Pro with Homey 10 or newer. Homey Cloud is not supported.
-- Internet access and a Ziggo Netherlands account with exactly one assigned Mediabox.
+- Internet access and a Ziggo Netherlands account with at least one assigned Mediabox.
 
 | Model | Experience |
 |---|---|
 | Mediabox Next Mini | Primary tested model |
 | Mediabox Next | Based on reports from community users; not tested by the developer. Control works for several users, but an incorrect on/off status has also been reported. |
 | Other models | Not validated |
-| Accounts with more than one Mediabox | Not supported yet; pairing is not possible |
+| Accounts with more than one Mediabox | In development: add each Mediabox separately. Not yet tested with two real Mediaboxes. Not available in v0.0.41. |
 
 ## Installation
 

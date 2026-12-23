@@ -33,7 +33,7 @@
     "invalidChannel": "Enter a whole channel number between 1 and 9999."
   },
   "settings": {
-    "diagRetention": "Routine sign-in checks are summarized per ten minutes, with UTC start/end times and counts. Unexpected errors and Power events remain separate. The newest 250 entries are retained; a busy log can still cover less than a full night.",
+    "diagRetention": "Routine sign-in checks are summarized per ten minutes, with UTC start/end times and counts. Unexpected errors and Power events remain separate. The newest 250 entries are retained; a busy log can still cover less than a full night. With more than one Mediabox, [device 2] and higher show the device number used in the MQTT history; lines without a number belong to the first device or to the app itself.",
     "title": "Ziggo Next diagnostics",
     "intro": "Inspect the connection and recent events. Review diagnostic data before sharing it.",
     "statusHelp": "After a restart or reconnection, Homey may not yet know your Ziggo Next's on/off status. If the device shows a message, turn your Ziggo Next on or off using the original Ziggo remote. Until Homey receives the status, it does not send on/off commands.",
@@ -58,16 +58,16 @@
     "username": "Ziggo username",
     "password": "Password",
     "required": "Enter your Ziggo username and password.",
-    "failed": "Sign-in or Mediabox verification failed. Check your credentials and connection, and make sure exactly one Mediabox is assigned to the account. Repair must use the account of the existing Mediabox."
+    "failed": "Sign-in or Mediabox verification failed. Check your credentials and connection. Repair must use the account of the existing Mediabox."
   },
   "pair": {
     "title": "Connect Ziggo Next Mini",
-    "intro": "Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. Exactly one assigned Mediabox is supported. After connecting, turn your Ziggo Next on or off using the original Ziggo remote so Homey receives its status.",
+    "intro": "Your password is used only to sign in and is not stored. Session tokens and cookies are saved on Homey to maintain the connection. If you have more than one Mediabox, you choose one after signing in. After connecting, turn your Ziggo Next on or off using the original Ziggo remote so Homey receives its status.",
     "button": "Connect my Ziggo Next Mini",
     "busy": "Signing in and finding your Mediabox…",
     "found": "Step 3/4: Mediabox found. Adding it to Homey… Do not click again.",
     "done": "Ziggo Next added. Turn it on or off using the original Ziggo remote so Homey receives its status.",
-    "failed": "Sign-in or Mediabox verification failed. Check your credentials and connection, and make sure exactly one Mediabox is assigned to the account.",
+    "failed": "Sign-in or Mediabox verification failed. Check your credentials and connection, then try again.",
     "addFailed": "Adding the Mediabox could not be confirmed. Close this screen and check your Homey devices before trying to add it again.",
     "finish": "Finish",
     "finishFailed": "The Mediabox was added, but this screen could not close. Choose Finish to retry closing it; the Mediabox will not be added again.",
@@ -81,9 +81,15 @@
     "loginFailed": "Step 1: Ziggo sign-in could not be completed. Check your connection or try again later.",
     "discoveryFailed": "Step 2: Sign-in succeeded, but the Mediabox list could not be retrieved. Check your connection and try again later.",
     "noDevice": "Step 2: Sign-in succeeded, but no assigned Mediabox was found on this Ziggo account.",
-    "multipleDevices": "Step 2: Your Ziggo account has more than one Mediabox. This is not supported yet; nothing was added. Turning off or disconnecting a box does not help.",
     "invalidDevice": "Step 2: The detected Mediabox has no valid identifier. Nothing was added. Report this message without sharing account details.",
-    "busyError": "A pairing request is already in progress. Wait for its result."
+    "busyError": "A pairing request is already in progress. Wait for its result.",
+    "alreadyAdded": "Step 2: This Mediabox is already in Homey. Nothing was added. Has it stopped working? Use Repair on the existing device.",
+    "choose": "Step 2/4: Your account has more than one Mediabox. Choose the one to add now. Add the next one separately afterwards, signing in again.",
+    "chooseHelp": "Not sure which one this is? Choose one. Then turn a Mediabox on or off with its own Ziggo remote and see which Homey device follows. Check this before creating Flows.",
+    "boxUnnamed": "Unnamed Mediabox",
+    "boxCode": "code",
+    "boxAdded": "already in Homey",
+    "choiceExpired": "This choice has expired. Nothing was added. Sign in again."
   },
   "repair": {
     "title": "Repair Ziggo Next Mini",

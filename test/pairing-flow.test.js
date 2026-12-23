@@ -20,11 +20,11 @@ function harness(lang='en',options={}) {
  };
  const ziggo={login:(u,p,o)=>new Auth.AuthClient({fetch:fakeFetch,diagnostic:o.diagnostic}).login(u,p),
    getDevices:(c,s,k,o)=>new Auth.AuthClient({fetch:fakeFetch,diagnostic:o.diagnostic}).getDevices(c,s,k)};
- const box={module:{exports:{}},require:id=>id==='homey'?{Driver:class{log(){}}}:id==='../../lib/ziggo'?ziggo:Auth};
+ const box={module:{exports:{}},require:id=>id==='homey'?{Driver:class{log(){}getDevices(){return options.added||[];}}}:id==='../../lib/ziggo'?ziggo:Auth};
  vm.runInNewContext(fs.readFileSync(path.join(root,'drivers/ziggo_next/driver.js'),'utf8'),box);
  const driver=new box.module.exports();driver.homey={app:{recordDiag:s=>{if(options.diagnosticFails)throw Error('Synthetic storage failure');logs.push(s);}}};
  const ready=driver.onPair({setHandler:(k,v)=>{handlers[k]=v;},emit:(k,v)=>{if(options.progressFails)throw Error('Synthetic progress failure');listeners[k]?.(v);return Promise.resolve();}});
- const el=id=>{if(!elements.has(id)){let text='';const e={value:'',disabled:false,addEventListener:(name,fn)=>{e[name]=fn;}};Object.defineProperty(e,'textContent',{get:()=>text,set:v=>{text=v;if(id==='status')steps.push(v);}});elements.set(id,e);}return elements.get(id);};
+ const el=id=>{if(!elements.has(id)){let text='';const e={value:'',disabled:false,style:{},children:[],appendChild:c=>{e.children.push(c);},addEventListener:(name,fn)=>{e[name]=fn;}};Object.defineProperty(e,'textContent',{get:()=>text,set:v=>{text=v;if(id==='status')steps.push(v);}});elements.set(id,e);}return elements.get(id);};
  const Homey={__:options.translate||((k)=>lookup(lang,k)),setTitle(){},on:(k,fn)=>{if(options.registrationFails)throw Error('Synthetic unavailable event bridge');listeners[k]=fn;},
    emit:async(k,v)=>{calls.emit++;await ready;return handlers[k](v);},
    createDevice:async d=>{calls.create++;if(options.createGate)await options.createGate.promise;if(options.replyLost){created.push(d);throw Error('SYNTHETIC_LOST_REPLY');}if(options.createFails)throw Error('SYNTHETIC_HOST_DETAIL');created.push(d);return{};},
@@ -66,7 +66,7 @@ for(const lang of ['en','nl']){
  for(const [phase,status,key]of [['config',503,'configFailed'],['login',401,'loginRejected'],['login',403,'loginRejected'],['login',503,'loginFailed'],['devices',403,'discoveryFailed']]){
    test('safe distinct '+phase+'/'+status+' failure: '+lang,async()=>{const h=harness(lang,{failurePhase:phase,httpStatus:status});h.click();await flush();assert.equal(h.el('status').textContent,lookup(lang,'pair.'+key));assert.equal(h.el('password').value,'');assert.equal(h.calls.create,0);assert.equal(h.el('pair').disabled,false);assert.ok(!h.steps.join('').includes('SYNTHETIC_'));});
  }
- for(const [boxes,key]of [[[],'noDevice'],[[{deviceId:'a'},{deviceId:'b'}],'multipleDevices'],[[{}],'invalidDevice'],[[{deviceId:42}],'invalidDevice'],[[{deviceId:'   '}],'invalidDevice']]){
+ for(const [boxes,key]of [[[],'noDevice'],[[{}],'invalidDevice'],[[{deviceId:42}],'invalidDevice'],[[{deviceId:'   '}],'invalidDevice']]){
    test('distinct validation '+key+' '+JSON.stringify(boxes)+': '+lang,async()=>{const h=harness(lang,{boxes});h.click();await flush();assert.equal(h.el('status').textContent,lookup(lang,'pair.'+key));assert.equal(h.calls.create,0);assert.equal(h.calls.done,0);assert.ok(!h.logs.some(x=>x.startsWith('PAIR device.validated')));});
  }
  for(const mode of ['createFails','replyLost'])test('unconfirmed creation never retries after '+mode+': '+lang,async()=>{

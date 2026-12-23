@@ -3,6 +3,21 @@ const Homey = require('homey');
 const Ziggo = require('../../lib/ziggo');
 const { emit } = require('../../lib/auth');
 
+// Names as Ziggo supplies them; the first usable one wins.
+function boxName(box) {
+  const name = [box.settings?.deviceName, box.settings?.name, box.name, box.settings?.deviceFriendlyName]
+    .find(value => typeof value === 'string' && value.trim());
+  return name ? name.trim() : '';
+}
+
+// Shortest ending (at least four characters) that tells these boxes apart.
+function boxCodes(ids) {
+  const longest = Math.max(...ids.map(id => id.length));
+  let length = 4;
+  while (length < longest && new Set(ids.map(id => id.slice(-length))).size < ids.length) length++;
+  return ids.map(id => id.slice(-length));
+}
+
 class ZiggoNextDriver extends Homey.Driver {
   authDiagnostic(event, fields) {
     emit((name, safe) => this.homey.app.recordDiag(`AUTH ${name} ${JSON.stringify(safe)}`), event, fields);
@@ -16,6 +31,12 @@ class ZiggoNextDriver extends Homey.Driver {
 
   async onPair(session) {
     let busy = false;
+    // Boxes and sign-in of an account with several Mediaboxes, kept in memory
+    // only until one box is chosen or the pairing screen closes.
+    let choice = null;
+    let closed = false;
+    const isAdded = id => this.getDevices().some(device => device.getData().id === id);
+    session.setHandler('disconnect', async () => { closed = true; choice = null; });
     const phases = new Set(['config', 'login', 'discovery', 'validation']);
     const progress = phase => {
       if (!phases.has(phase)) return;
@@ -31,6 +52,7 @@ class ZiggoNextDriver extends Homey.Driver {
     session.setHandler('pair_ziggo', async data => {
       if (busy) throw new Error('PAIR_BUSY');
       busy = true;
+      choice = null;
       let phase = 'login';
       try {
         const username = typeof data?.username === 'string' ? data.username.trim() : '';
@@ -55,16 +77,16 @@ class ZiggoNextDriver extends Homey.Driver {
         diagnostic('discovery.completed', phase, { count: devices.length });
         phase = 'validation'; progress(phase);
         if (devices.length === 0) throw new Error('PAIR_NO_DEVICE');
-        if (devices.length > 1) throw new Error('PAIR_MULTIPLE_DEVICES');
-        const d = devices[0];
-        if (typeof d?.deviceId !== 'string' || !d.deviceId.trim()) throw new Error('PAIR_INVALID_DEVICE');
-        const name = [d.settings?.deviceName, d.settings?.name, d.name]
-          .find(value => typeof value === 'string' && value.trim());
+        const seen = new Set();
+        const boxes = devices.filter(d => typeof d?.deviceId === 'string' && d.deviceId.trim()
+          && !seen.has(d.deviceId) && seen.add(d.deviceId));
+        if (!boxes.length) throw new Error('PAIR_INVALID_DEVICE');
+        if (boxes.every(d => isAdded(d.deviceId))) throw new Error('PAIR_ALREADY_ADDED');
         diagnostic('device.validated', phase);
         // A validated payload is not proof of successful Homey device creation.
-        return {
-          name: name ? name.trim() : 'Ziggo Next Mini',
-          data: { id: d.deviceId },
+        const payload = (id, name) => ({
+          name: name || 'Ziggo Next Mini',
+          data: { id },
           store: {
             username: ziggoSession.username || username,
             householdId: ziggoSession.householdId,
@@ -74,10 +96,22 @@ class ZiggoNextDriver extends Homey.Driver {
             hashedCustomerId: customer?.hashedCustomerId || null,
             cookieHeader: cookies || '',
           },
-        };
+        });
+        if (devices.length === 1) return payload(boxes[0].deviceId, boxName(boxes[0]));
+        // More than one box: never guess. The screen receives names and short
+        // codes only; the user picks one box, which gets this sign-in for itself.
+        if (closed) throw new Error('PAIR_CHOICE_EXPIRED');
+        const codes = boxCodes(boxes.map(d => d.deviceId));
+        choice = boxes.map((d, index) => {
+          const name = boxName(d);
+          const unique = name && boxes.filter(other => boxName(other) === name).length === 1;
+          return { id: d.deviceId, name, code: codes[index],
+            create: () => payload(d.deviceId, unique ? name : `${name || 'Ziggo Next Mini'} (${codes[index]})`) };
+        });
+        return { boxes: choice.map(({ id, name, code }) => ({ name, code, added: isAdded(id) })) };
       } catch (error) {
-        const known = new Set(['PAIR_REQUIRED', 'PAIR_NO_DEVICE', 'PAIR_MULTIPLE_DEVICES',
-          'PAIR_INVALID_DEVICE', 'PAIR_DISCOVERY_FAILED']);
+        const known = new Set(['PAIR_REQUIRED', 'PAIR_NO_DEVICE', 'PAIR_ALREADY_ADDED',
+          'PAIR_INVALID_DEVICE', 'PAIR_DISCOVERY_FAILED', 'PAIR_CHOICE_EXPIRED']);
         const code = known.has(error?.message) ? error.message
           : phase === 'discovery' ? 'PAIR_DISCOVERY_FAILED'
           : error?.phase === 'config' || phase === 'config' ? 'PAIR_CONFIG_FAILED'
@@ -87,6 +121,16 @@ class ZiggoNextDriver extends Homey.Driver {
         // Only a fixed safe code crosses the UI bridge, not a raw service error.
         throw new Error(code);
       } finally { busy = false; }
+    });
+    session.setHandler('select_ziggo', async data => {
+      const box = Number.isInteger(data?.index) ? choice?.[data.index] : null;
+      if (!box) throw new Error('PAIR_CHOICE_EXPIRED');
+      if (isAdded(box.id)) throw new Error('PAIR_ALREADY_ADDED');
+      // One sign-in belongs to one Homey device: sharing it would let one device
+      // invalidate the session of the other. The next box needs its own sign-in.
+      choice = null;
+      diagnostic('device.selected', 'validation');
+      return box.create();
     });
   }
 
@@ -113,22 +157,11 @@ class ZiggoNextDriver extends Homey.Driver {
         const { devices, customer } =
           await Ziggo.getDevices(config, ziggoSession, cookies, { diagnostic: (event, fields) => this.authDiagnostic(event, fields) });
 
-        if (devices.length !== 1) {
-          throw new Error(
-            `Veiligheidsstop: verwacht precies 1 Mediabox, maar vond ${devices.length}.`
-          );
-        }
-
-        const d = devices[0];
-
-        if (!d?.deviceId) {
-          throw new Error('Geen bruikbare device-ID gevonden.');
-        }
-
         // Extra veiligheidscontrole:
         // Repair mag niet per ongeluk een andere Mediabox aan dit
-        // bestaande Homey-apparaat koppelen.
-        if (d.deviceId !== device.getData().id) {
+        // bestaande Homey-apparaat koppelen. Op het account mogen meer
+        // Mediaboxen staan, zolang die van dit apparaat erbij zit.
+        if (!devices.some(d => d?.deviceId === device.getData().id)) {
           throw new Error(
             'De gevonden Mediabox komt niet overeen met het bestaande Homey-apparaat.'
           );

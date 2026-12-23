@@ -108,9 +108,9 @@ for (const locale of ['nl', 'en']) {
   });
 }
 
-test('pair.intro keeps privacy information and the single-Mediabox statement', () => {
-  assert.match(lookup('nl', 'pair.intro'), /^Je wachtwoord wordt alleen gebruikt om aan te melden en wordt niet opgeslagen\. Sessietokens en cookies worden op Homey bewaard om de verbinding te onderhouden\. Precies één toegewezen Mediabox wordt ondersteund\. /);
-  assert.match(lookup('en', 'pair.intro'), /^Your password is used only to sign in and is not stored\. Session tokens and cookies are saved on Homey to maintain the connection\. Exactly one assigned Mediabox is supported\. /);
+test('pair.intro keeps privacy information and explains choosing a Mediabox', () => {
+  assert.match(lookup('nl', 'pair.intro'), /^Je wachtwoord wordt alleen gebruikt om aan te melden en wordt niet opgeslagen\. Sessietokens en cookies worden op Homey bewaard om de verbinding te onderhouden\. Heb je meerdere Mediaboxen\? Dan kies je er na het aanmelden één\. /);
+  assert.match(lookup('en', 'pair.intro'), /^Your password is used only to sign in and is not stored\. Session tokens and cookies are saved on Homey to maintain the connection\. If you have more than one Mediabox, you choose one after signing in\. /);
 });
 
 test('HTML default texts and pairing fallback match the English translations', () => {

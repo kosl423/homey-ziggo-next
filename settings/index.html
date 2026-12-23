@@ -5,7 +5,7 @@
 <header class="homey-header"><h1 data-i18n="settings.title" class="homey-title">Ziggo Next diagnostics</h1><p data-i18n="settings.intro" class="homey-subtitle">Inspect the connection and recent events. Review diagnostic data before sharing it.</p></header>
 <p data-i18n="settings.statusHelp" >After a restart or reconnection, Homey may not yet know your Ziggo Next's on/off status. If the device shows a message, turn your Ziggo Next on or off using the original Ziggo remote. Until Homey receives the status, it does not send on/off commands.</p>
 <h2 id="diagnostic-heading" data-i18n="settings.logTitle">Diagnostic log</h2>
-<p data-i18n="settings.diagRetention">Routine sign-in checks are summarized per ten minutes, with UTC start/end times and counts. Unexpected errors and Power events remain separate. The newest 250 entries are retained; a busy log can still cover less than a full night.</p>
+<p data-i18n="settings.diagRetention">Routine sign-in checks are summarized per ten minutes, with UTC start/end times and counts. Unexpected errors and Power events remain separate. The newest 250 entries are retained; a busy log can still cover less than a full night. With more than one Mediabox, [device 2] and higher show the device number used in the MQTT history; lines without a number belong to the first device or to the app itself.</p>
 <button id="refresh" data-i18n="settings.refresh" class="homey-button-primary-full">Refresh diagnostics</button>
 <textarea id="result" readonly aria-labelledby="diagnostic-heading" style="height:35vh"></textarea>
 <button id="clear" data-i18n="settings.clear" class="homey-button-secondary-full">Clear diagnostics</button>

@@ -27,9 +27,13 @@ class ZiggoNextApp extends Homey.App {
     });
   }
 
-  recordMqttEvent(device, event, fields) {
+  getMqttHistory() {
     if (!this.mqttHistory) this.mqttHistory = new MqttHistory(this.homey.settings);
-    this.mqttHistory.record(device, event, fields);
+    return this.mqttHistory;
+  }
+
+  recordMqttEvent(device, event, fields) {
+    this.getMqttHistory().record(device, event, fields);
   }
 
   async onUninit() {
@@ -40,22 +44,27 @@ class ZiggoNextApp extends Homey.App {
     // Reset memory synchronously so messages accepted after this call use a fresh
     // buffer. The clear itself follows older writes in the same serialized queue.
     this.diagnosticLines = [];
-    this.diagnosticCompactor?.reset();
+    this.diagnosticCompactors?.clear();
     const write = (this.diagnosticWrite || Promise.resolve())
       .then(() => this.homey.settings.set('diagnosticLog', []));
     this.diagnosticWrite = write.catch(() => {});
     return write;
   }
 
-  recordDiag(message) {
+  recordDiag(message, device = null) {
+    // Same anonymous number as the MQTT history. The first device stays
+    // unlabelled, so the log of a single Mediabox keeps its existing format.
+    const number = device ? this.getMqttHistory().deviceNumber(device) : 1;
+    const label = number > 1 ? `[device ${number}] ` : '';
     const now = new Date().toISOString();
     if (!this.diagnosticLines) {
       const current = this.homey.settings.get('diagnosticLog');
       this.diagnosticLines = Array.isArray(current) ? [...current] : [];
     }
     const lines = this.diagnosticLines;
-    if (!this.diagnosticCompactor) this.diagnosticCompactor = new DiagnosticCompactor();
-    this.diagnosticCompactor.append(lines, message, now);
+    if (!this.diagnosticCompactors) this.diagnosticCompactors = new Map();
+    if (!this.diagnosticCompactors.has(label)) this.diagnosticCompactors.set(label, new DiagnosticCompactor(label));
+    this.diagnosticCompactors.get(label).append(lines, message, now);
     while (lines.length > 250) lines.shift();
     const snapshot = [...lines];
     this.diagnosticWrite = (this.diagnosticWrite || Promise.resolve())

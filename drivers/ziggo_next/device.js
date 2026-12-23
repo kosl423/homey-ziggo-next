@@ -150,7 +150,7 @@ class ZiggoNextDevice extends Homey.Device {
 
   diag(message) {
     this.log(message);
-    try { this.homey.app.recordDiag(message); } catch (_) {}
+    try { this.homey.app.recordDiag(message, this); } catch (_) {}
   }
 
   powerDiagnostic(event, fields) {
