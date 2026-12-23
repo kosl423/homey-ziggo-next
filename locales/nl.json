@@ -83,7 +83,7 @@
     "noDevice": "Stap 2: Aanmelden is gelukt, maar op dit Ziggo-account is geen toegewezen Mediabox gevonden.",
     "invalidDevice": "Stap 2: De gevonden Mediabox heeft geen geldige identificatie. Er is niets toegevoegd. Meld deze tekst zonder accountgegevens te delen.",
     "busyError": "Er loopt al een koppelpoging. Wacht op het resultaat.",
-    "alreadyAdded": "Stap 2: Deze Mediabox staat al in Homey. Er is niets toegevoegd. Werkt hij niet meer? Gebruik dan Repareren bij het bestaande apparaat.",
+    "alreadyAdded": "Deze Mediabox staat al in Homey. Er is niets toegevoegd. Werkt hij niet meer? Gebruik dan Repareren bij het bestaande apparaat.",
     "choose": "Stap 2/4: Er staan meerdere Mediaboxen op je account. Kies welke je nu wilt toevoegen. De volgende voeg je daarna apart toe, met opnieuw aanmelden.",
     "chooseHelp": "Weet je niet zeker welke dit is? Kies er één. Zet daarna een Mediabox aan of uit met zijn eigen Ziggo-afstandsbediening en kijk welk Homey-apparaat meeverandert. Controleer dit voordat je Flows maakt.",
     "boxUnnamed": "Mediabox zonder naam",

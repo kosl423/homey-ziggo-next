@@ -1,4 +1,8 @@
 {
+  "0.0.42": {
+    "en": "You can now add more than one Mediabox from the same Ziggo account, one at a time. Repair also works when the account has more than one Mediabox.",
+    "nl": "Je kunt nu meerdere Mediaboxen van hetzelfde Ziggo-account toevoegen, één voor één. Repareren werkt ook als er meerdere Mediaboxen op het account staan."
+  },
   "0.0.41": {
     "en": "Clearer app description and messages about multiple Mediaboxes, Eco mode and unconfirmed on/off commands.",
     "nl": "Duidelijkere app-beschrijving en meldingen over meerdere Mediaboxen, de Eco-modus en niet-bevestigde aan/uit-opdrachten."

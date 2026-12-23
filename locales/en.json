@@ -83,7 +83,7 @@
     "noDevice": "Step 2: Sign-in succeeded, but no assigned Mediabox was found on this Ziggo account.",
     "invalidDevice": "Step 2: The detected Mediabox has no valid identifier. Nothing was added. Report this message without sharing account details.",
     "busyError": "A pairing request is already in progress. Wait for its result.",
-    "alreadyAdded": "Step 2: This Mediabox is already in Homey. Nothing was added. Has it stopped working? Use Repair on the existing device.",
+    "alreadyAdded": "This Mediabox is already in Homey. Nothing was added. Has it stopped working? Use Repair on the existing device.",
     "choose": "Step 2/4: Your account has more than one Mediabox. Choose the one to add now. Add the next one separately afterwards, signing in again.",
     "chooseHelp": "Not sure which one this is? Choose one. Then turn a Mediabox on or off with its own Ziggo remote and see which Homey device follows. Check this before creating Flows.",
     "boxUnnamed": "Unnamed Mediabox",
