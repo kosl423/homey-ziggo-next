@@ -48,11 +48,11 @@ Testers can install the version that is currently being tested from the [Test pa
 
 ## Versions
 
-| Version | Status on 22 December 2026 | Source |
+| Version | Status on 23 December 2026 | Source |
 |---|---|---|
 | v0.0.31 | Earlier Live version | tag `v0.0.31` |
-| v0.0.39 | **Live** in the Homey App Store since 21 December 2026 | branch `main`, tag `v0.0.39` |
-| v0.0.41 | In preparation, not published | not available yet |
+| v0.0.39 | Earlier Live version | tag `v0.0.39` |
+| v0.0.41 | **Live** in the Homey App Store | branch `main`, tag `v0.0.41` |
 
 - **Live version:** certified by Athom and available to everyone. The `main` branch contains its source code.
 - **Test version:** available through the Test page for testers.
@@ -66,7 +66,7 @@ The [App Store page](https://homey.app/a/nl.koos.ziggonextpoc/) always shows the
 
 Versions up to and including v0.0.34, including the earlier Live version v0.0.31, publish remote-control commands to the Ziggo server as *retained* MQTT messages. The server can keep the last command and deliver it again when the Mediabox reconnects. This may cause the Mediabox to turn on or off unexpectedly.
 
-From v0.0.35, and therefore also in the current Live version v0.0.39, remote-control commands are no longer published as retained messages. This prevents the app from leaving new commands behind.
+From v0.0.35, and therefore also in the current Live version v0.0.41, remote-control commands are no longer published as retained messages. This prevents the app from leaving new commands behind.
 
 **Updating does not remove a command that was retained earlier.** If your Mediabox still turns on or off unexpectedly after updating, please report it in the [community topic](https://community.homey.app/t/160299). Mention your app version, Mediabox model and the time at which it happened.
 
